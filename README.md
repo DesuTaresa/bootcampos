@@ -14,13 +14,12 @@ bootcampos/
 
 ## Build Roadmap (Step-by-Step)
 
-1. **Step 1 — Project & GitHub Setup** *(Current)*: Monorepo scaffold, TypeScript setup, Express health endpoint, Next.js base app, Docker PostgreSQL config, Git init.
-2. **Step 2 — Backend Core & Database Schema**: Prisma ORM setup, PostgreSQL models, migrations, and seed structure.
-3. **Step 3 — Backend Auth & RBAC**: Registration, login, JWT/session handling, password hashing, role middleware.
-4. **Step 4 — Backend Bootcamp & LMS APIs**: Bootcamps, batches, courses, modules, lessons, enrollments.
-5. **Step 5 — Backend Attendance, Classes & Assessments**: Scheduling, attendance telemetry, assignments, quizzes, projects.
-6. **Step 6 — Backend Analytics, EWS, Gamification, Certificates & Billing**.
-7. **Step 7+ — Frontend Implementation (Role by Role)**: Design system, Auth UI, Guest Catalog, Student Portal, Trainer Studio, Admin Operations Center.
+See [`WORKLIST.md`](./WORKLIST.md) for the live checklist tracking completed and pending steps across Backend, Frontend, and Verification.
+
+1. **Step 1 — Project & GitHub Setup** *(Completed)*: Monorepo scaffold, TypeScript setup, Express health endpoint, Next.js base app, Docker PostgreSQL config, GitHub push.
+2. **Steps 2–11 — Backend Implementation**: Prisma + PostgreSQL schema, Auth/RBAC, Users, Bootcamps/LMS, Progress, Attendance Telemetry, Assessments/Projects, EWS/Trainer Metrics, Reports, Gamification/Certificates/Billing.
+3. **Steps 12–17 — Frontend Implementation**: Design system, Public/Auth pages, Student Portal, Trainer Studio, Admin Operations Center.
+4. **Step 18 — End-to-End Testing & Deployment**.
 
 ## Quick Start (Step 1)
 

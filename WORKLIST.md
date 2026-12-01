@@ -1,0 +1,160 @@
+# BootcampOS — Step-by-Step Build Worklist & Progress Tracker
+
+Use this file to track every completed and remaining step across **Setup → Backend → Frontend → Testing & Deployment**.
+Each step is designed to map to **one focused Git commit & push** so progress is easy to review on GitHub.
+
+---
+
+## Overall Progress Summary
+
+| Phase / Track | Steps | Completed | Status |
+| :--- | :---: | :---: | :--- |
+| **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 0 / 10 | 🟡 Next Up (Step 2) |
+| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
+| **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
+| **Total** | **18 Steps** | **1 / 18** | **5.5%** |
+
+---
+
+## Track 0 — Project Foundation & GitHub
+
+- [x] **Step 1: Monorepo Scratch Setup & GitHub Init** *(Done — Commit `2db6ac9`)*
+  - [x] Create `backend/` (Express + TypeScript + `/api/health`) and `frontend/` (Next.js + Tailwind CSS)
+  - [x] Configure `.gitignore`, `docker-compose.yml` (PostgreSQL 16), and `.env.example` files
+  - [x] Verify TypeScript typechecks and builds for both apps
+  - [x] Initialize Git repository and push `main` to `DesuTaresa/bootcampos`
+
+---
+
+## Track 1 — Backend Implementation (One Module at a Time)
+
+- [ ] **Step 2: Database Setup & Core Prisma Schema** *(Next)*
+  - [ ] Install Prisma ORM (`prisma`, `@prisma/client`) in `backend/`
+  - [ ] Define normalized PostgreSQL schema covering all core & recommended entities
+  - [ ] Create Prisma client singleton (`src/lib/prisma.ts`) and test DB connection + migrations
+  - [ ] Create initial seed script (`prisma/seed.ts`) with roles & sample accounts
+  - *Target commit:* `feat(backend): add Prisma PostgreSQL schema, migrations, and seed`
+
+- [ ] **Step 3: Authentication, Security & RBAC Middleware**
+  - [ ] Password hashing (`bcryptjs`), Zod request validation, standardized error handler
+  - [ ] Register, Login, Logout, `/me`, Email Verification, and Password Reset endpoints
+  - [ ] JWT HTTP-only cookie session handling & rate limiting on auth routes
+  - [ ] Role-Based Access Control (`requireAuth`, `requireRole`) & Audit Log helper
+  - *Target commit:* `feat(backend): implement auth, JWT sessions, RBAC, and audit logging`
+
+- [ ] **Step 4: User & Profile Management APIs**
+  - [ ] Super Admin / Admin user CRUD, role management, account activation/deactivation
+  - [ ] Student Profile & Trainer Profile endpoints (with ownership guards)
+  - [ ] Public guest trainer showcase & inquiry/application submission endpoints
+  - *Target commit:* `feat(backend): add user, profile, and guest application endpoints`
+
+- [ ] **Step 5: Bootcamps, Batches & LMS Curriculum APIs**
+  - [ ] Bootcamp CRUD (published programs, objectives, completion rules, pricing)
+  - [ ] Batch management (multi-batch support, trainer-to-batch assignments)
+  - [ ] Course → Module → Lesson hierarchy + downloadable material attachment metadata
+  - *Target commit:* `feat(backend): implement bootcamps, batches, courses, and lessons APIs`
+
+- [ ] **Step 6: Student Enrollments & Learning Progress Engine**
+  - [ ] Student enrollment endpoints (batch capacity & duplicate checks)
+  - [ ] Lesson completion tracking & "continue learning from last lesson" endpoint
+  - [ ] Weighted progress calculation service (lessons, assignments, quizzes, attendance)
+  - *Target commit:* `feat(backend): add enrollment and automatic progress tracking engine`
+
+- [ ] **Step 7: Live Classes & Attendance Telemetry APIs**
+  - [ ] Class scheduling CRUD (Zoom/Google Meet links, upcoming/past classes, recordings)
+  - [ ] Manual attendance recording (`PRESENT`, `LATE`, `ABSENT`, `EXCUSED`) by trainers
+  - [ ] Live session join/leave/duration telemetry & automatic qualification logic
+  - [ ] Attendance percentage calculation & poor-attendance reporting endpoints
+  - *Target commit:* `feat(backend): implement live class scheduling and attendance telemetry`
+
+- [ ] **Step 8: Assignments, Quizzes & Project Milestone APIs**
+  - [ ] Assignment CRUD, student submissions (files/GitHub/live links), resubmission flow
+  - [ ] Trainer grading & feedback endpoints (scoped to trainer's assigned batches)
+  - [ ] Online Quizzes, Questions, Options & auto-graded Quiz Attempts
+  - [ ] Real-world Project & Milestone tracking with GitHub PR/repo reviews
+  - *Target commit:* `feat(backend): add assignments, quizzes, grading, and project milestones`
+
+- [ ] **Step 9: Early Warning System (EWS) & Trainer Performance APIs**
+  - [ ] EWS risk scoring heuristic (low attendance, overdue tasks, low grades, inactivity)
+  - [ ] EWS alert listing, mentor intervention logging & resolution endpoints
+  - [ ] Trainer performance metrics (scheduled vs completed classes, grading turnaround, attendance consistency, ratings) & period comparisons
+  - *Target commit:* `feat(backend): add early warning system and trainer performance analytics`
+
+- [ ] **Step 10: Notifications, Announcements & Admin Reports APIs**
+  - [ ] Internal notification service (triggers for classes, grades, deadlines, EWS warnings)
+  - [ ] Announcements CRUD (platform-wide & batch-specific)
+  - [ ] Platform analytics dashboard endpoint with filters (date, program, batch, trainer, student)
+  - [ ] Exportable reports in CSV/Excel (`.xlsx`) and PDF formats
+  - *Target commit:* `feat(backend): add notifications, announcements, and exportable reports`
+
+- [ ] **Step 11: Gamification, Digital Certificates & Tuition Billing APIs**
+  - [ ] XP ledger, study streaks, badge unlocks, and cohort leaderboard endpoint
+  - [ ] Graduation eligibility verification & SHA-256 certificate issuance + public `GET /api/verify/:code`
+  - [ ] Tuition invoices, payment history, installment tracking & simulated payment/receipt generation
+  - *Target commit:* `feat(backend): add gamification, verifiable certificates, and tuition billing`
+
+---
+
+## Track 2 — Frontend Implementation (Role by Role)
+
+- [ ] **Step 12: Frontend Design System, API Client & App Shell**
+  - [ ] Configure Tailwind design tokens, dark/light theme toggle, reusable UI components (buttons, cards, modals, tables, badges, empty/loading states)
+  - [ ] Typed API client (`lib/api.ts`) + Auth session provider
+  - [ ] Responsive dashboard shell (top navbar, role-aware sidebar, notification bell)
+  - *Target commit:* `feat(frontend): build design system, API client, and dashboard shell`
+
+- [ ] **Step 13: Public Portal, Auth & Certificate Verification UI**
+  - [ ] Public landing page & bootcamp catalog (descriptions, duration, trainers, application/contact forms)
+  - [ ] Login, Registration, Email Verification & Password Reset pages
+  - [ ] Public Certificate Verification page (`/verify` and `/verify/[code]`)
+  - *Target commit:* `feat(frontend): implement public portal, auth pages, and cert verification`
+
+- [ ] **Step 14: Student Dashboard & LMS Learning Pages**
+  - [ ] Student overview dashboard (progress bars, "Continue Learning", upcoming classes, alerts)
+  - [ ] Course & lesson viewer (video player, PDF/resource downloads, mark complete)
+  - [ ] Live classes room launcher, recordings archive & personal attendance history
+  - *Target commit:* `feat(frontend): implement student dashboard, LMS viewer, and live classes`
+
+- [ ] **Step 15: Student Assessments, Projects, Gamification, Certificates & Tuition UI**
+  - [ ] Assignments & online quiz runner + grades/feedback transcript page
+  - [ ] Real-world project milestone tracker & GitHub repo submission UI
+  - [ ] Leaderboard, XP streaks & badges showcase
+  - [ ] Certificate download & tuition invoices / payment history pages
+  - *Target commit:* `feat(frontend): complete student projects, quizzes, leaderboard, certs, and billing`
+
+- [ ] **Step 16: Trainer Dashboard & Teaching Studio**
+  - [ ] Trainer overview (assigned batches, today's classes, pending grading, teaching stats)
+  - [ ] Course module/lesson builder & material uploader
+  - [ ] Live class scheduler & interactive Attendance Studio
+  - [ ] Assignment grading, project review & cohort EWS counseling views
+  - *Target commit:* `feat(frontend): build trainer studio, attendance, and grading workflows`
+
+- [ ] **Step 17: Admin & Super Admin Operations Center**
+  - [ ] Admin dashboard with Recharts visualizations (enrollment trends, attendance, performance)
+  - [ ] User & role management, bootcamp/batch & trainer assignment console
+  - [ ] Trainer performance comparison dashboard & EWS intervention center
+  - [ ] Financial management & filtered PDF/Excel report export UI
+  - *Target commit:* `feat(frontend): build admin and super-admin operations dashboards`
+
+---
+
+## Track 3 — Verification, Security Audit & Deployment
+
+- [ ] **Step 18: End-to-End Testing, Security Hardening & Deployment Docs**
+  - [ ] Automated API & RBAC/IDOR security test suite across all 5 roles
+  - [ ] UI responsiveness, error handling & production build verification
+  - [ ] Deployment & database migration documentation (`DEPLOYMENT.md`)
+  - *Target commit:* `chore: add end-to-end verification tests and deployment docs`
+
+---
+
+## Daily Git Workflow Reminder
+
+After each step is completed and verified:
+```bash
+git status
+git add .
+git commit -m "<target-commit-message>"
+git push
+```
