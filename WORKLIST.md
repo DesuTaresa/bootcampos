@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 0 / 10 | 🟡 Next Up (Step 2) |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 1 / 10 | 🟡 Step 2 Complete (Step 3 Next) |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **1 / 18** | **5.5%** |
+| **Total** | **18 Steps** | **2 / 18** | **11.1%** |
 
 ---
 
@@ -29,14 +29,16 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 
 ## Track 1 — Backend Implementation (One Module at a Time)
 
-- [ ] **Step 2: Database Setup & Core Prisma Schema** *(Next)*
-  - [ ] Install Prisma ORM (`prisma`, `@prisma/client`) in `backend/`
-  - [ ] Define normalized PostgreSQL schema covering all core & recommended entities
-  - [ ] Create Prisma client singleton (`src/lib/prisma.ts`) and test DB connection + migrations
-  - [ ] Create initial seed script (`prisma/seed.ts`) with roles & sample accounts
-  - *Target commit:* `feat(backend): add Prisma PostgreSQL schema, migrations, and seed`
+- [x] **Step 2: Database Setup & Core Prisma Schema** *(Code Complete — Ready for PostgreSQL DB)*
+  - [x] Install Prisma ORM (`prisma`, `@prisma/client`) and `bcryptjs` in `backend/`
+  - [x] Define normalized PostgreSQL schema covering all core & recommended entities (`prisma/schema.prisma`)
+  - [x] Create Prisma client singleton (`src/lib/prisma.ts`) and `/api/health/db` endpoint
+  - [x] Create idempotent seed script (`prisma/seed.ts`) with roles & sample accounts
+  - [x] Validate schema (`prisma validate`), generate Prisma Client, and verify TypeScript build
+  - [ ] Run `npx prisma migrate dev` & `npx prisma db seed` once PostgreSQL `DATABASE_URL` is configured in `backend/.env`
+  - *Target commit:* `feat(backend): add Prisma PostgreSQL schema and seed script`
 
-- [ ] **Step 3: Authentication, Security & RBAC Middleware**
+- [ ] **Step 3: Authentication, Security & RBAC Middleware** *(Next)*
   - [ ] Password hashing (`bcryptjs`), Zod request validation, standardized error handler
   - [ ] Register, Login, Logout, `/me`, Email Verification, and Password Reset endpoints
   - [ ] JWT HTTP-only cookie session handling & rate limiting on auth routes
