@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 1 / 10 | 🟡 Step 2 Complete (Step 3 Next) |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 2 / 10 | 🟡 Step 3 Complete (Step 4 Next) |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **2 / 18** | **11.1%** |
+| **Total** | **18 Steps** | **3 / 18** | **16.7%** |
 
 ---
 
@@ -38,14 +38,15 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [ ] Run `npx prisma migrate dev` & `npx prisma db seed` once PostgreSQL `DATABASE_URL` is configured in `backend/.env`
   - *Target commit:* `feat(backend): add Prisma PostgreSQL schema and seed script`
 
-- [ ] **Step 3: Authentication, Security & RBAC Middleware** *(Next)*
-  - [ ] Password hashing (`bcryptjs`), Zod request validation, standardized error handler
-  - [ ] Register, Login, Logout, `/me`, Email Verification, and Password Reset endpoints
-  - [ ] JWT HTTP-only cookie session handling & rate limiting on auth routes
-  - [ ] Role-Based Access Control (`requireAuth`, `requireRole`) & Audit Log helper
+- [x] **Step 3: Authentication, Security & RBAC Middleware** *(Done)*
+  - [x] Password hashing (`bcryptjs`), Zod request validation, standardized error handler
+  - [x] Register, Login, Logout, `/me`, Email Verification, Password Reset, and Change Password endpoints
+  - [x] JWT HTTP-only cookie session handling & rate limiting on auth routes
+  - [x] Role-Based Access Control (`requireAuth`, `requireRole`) & Audit Log helper
+  - [x] Unit and HTTP integration tests (`tests/auth.test.ts`)
   - *Target commit:* `feat(backend): implement auth, JWT sessions, RBAC, and audit logging`
 
-- [ ] **Step 4: User & Profile Management APIs**
+- [ ] **Step 4: User & Profile Management APIs** *(Next)*
   - [ ] Super Admin / Admin user CRUD, role management, account activation/deactivation
   - [ ] Student Profile & Trainer Profile endpoints (with ownership guards)
   - [ ] Public guest trainer showcase & inquiry/application submission endpoints
