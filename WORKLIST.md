@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 2 / 10 | 🟡 Step 3 Complete (Step 4 Next) |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 3 / 10 | 🟡 Step 4 Complete (Step 5 Next) |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **3 / 18** | **16.7%** |
+| **Total** | **18 Steps** | **4 / 18** | **22.2%** |
 
 ---
 
@@ -46,13 +46,14 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Unit and HTTP integration tests (`tests/auth.test.ts`)
   - *Target commit:* `feat(backend): implement auth, JWT sessions, RBAC, and audit logging`
 
-- [ ] **Step 4: User & Profile Management APIs** *(Next)*
-  - [ ] Super Admin / Admin user CRUD, role management, account activation/deactivation
-  - [ ] Student Profile & Trainer Profile endpoints (with ownership guards)
-  - [ ] Public guest trainer showcase & inquiry/application submission endpoints
+- [x] **Step 4: User & Profile Management APIs** *(Done)*
+  - [x] Super Admin / Admin user CRUD, role management, account activation/deactivation
+  - [x] Student Profile & Trainer Profile endpoints (with ownership guards & trainer-batch scoping)
+  - [x] Public guest trainer showcase & inquiry/application submission endpoints + Admin review
+  - [x] Unit & HTTP guard tests (`tests/users.test.ts`)
   - *Target commit:* `feat(backend): add user, profile, and guest application endpoints`
 
-- [ ] **Step 5: Bootcamps, Batches & LMS Curriculum APIs**
+- [ ] **Step 5: Bootcamps, Batches & LMS Curriculum APIs** *(Next)*
   - [ ] Bootcamp CRUD (published programs, objectives, completion rules, pricing)
   - [ ] Batch management (multi-batch support, trainer-to-batch assignments)
   - [ ] Course → Module → Lesson hierarchy + downloadable material attachment metadata

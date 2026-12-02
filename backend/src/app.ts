@@ -7,6 +7,9 @@ import { prisma } from "./lib/prisma";
 import { apiRateLimiter } from "./middleware/rateLimit.middleware";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
 import { authRouter } from "./modules/auth/auth.routes";
+import { usersRouter } from "./modules/users/users.routes";
+import { applicationsRouter } from "./modules/users/applications.routes";
+import { publicRouter } from "./modules/public/public.routes";
 
 export function createApp() {
   const app = express();
@@ -56,6 +59,9 @@ export function createApp() {
 
   // Feature routes
   app.use("/api/auth", authRouter);
+  app.use("/api/users", usersRouter);
+  app.use("/api/applications", applicationsRouter);
+  app.use("/api/public", publicRouter);
 
   // Error handling
   app.use(notFoundHandler);
