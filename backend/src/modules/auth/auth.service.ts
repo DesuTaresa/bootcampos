@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { env } from "../../config/env";
 import { generateOpaqueToken, signAccessToken } from "../../lib/jwt";
 import { recordAuditLog } from "../../lib/audit";
+import { sanitizeUser } from "../../lib/serializers";
 import {
   ConflictError,
   ForbiddenError,
@@ -18,30 +19,6 @@ import {
   RegisterInput,
   ResetPasswordInput,
 } from "./auth.schema";
-
-function sanitizeUser(user: {
-  id: string;
-  email: string;
-  name: string;
-  avatarUrl: string | null;
-  phone: string | null;
-  isActive: boolean;
-  isVerified: boolean;
-  createdAt: Date;
-  roles: Array<{ role: { name: RoleType } }>;
-}) {
-  return {
-    id: user.id,
-    email: user.email,
-    name: user.name,
-    avatarUrl: user.avatarUrl,
-    phone: user.phone,
-    isActive: user.isActive,
-    isVerified: user.isVerified,
-    roles: user.roles.map((r) => r.role.name),
-    createdAt: user.createdAt,
-  };
-}
 
 export async function registerUser(input: RegisterInput, ipAddress?: string) {
   const existing = await prisma.user.findUnique({
