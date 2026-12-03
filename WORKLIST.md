@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 4 / 10 | 🟡 Step 5 Complete (Step 6 Next) |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 5 / 10 | 🟡 Step 6 Complete (Step 7 Next) |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **5 / 18** | **27.8%** |
+| **Total** | **18 Steps** | **6 / 18** | **33.3%** |
 
 ---
 
@@ -60,13 +60,14 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Unit & HTTP guard tests (`tests/bootcamps.test.ts`)
   - *Target commit:* `feat(backend): implement bootcamps, batches, courses, and lessons APIs`
 
-- [ ] **Step 6: Student Enrollments & Learning Progress Engine** *(Next)*
-  - [ ] Student enrollment endpoints (batch capacity & duplicate checks)
-  - [ ] Lesson completion tracking & "continue learning from last lesson" endpoint
-  - [ ] Weighted progress calculation service (lessons, assignments, quizzes, attendance)
+- [x] **Step 6: Student Enrollments & Learning Progress Engine** *(Done)*
+  - [x] Student enrollment endpoints (batch capacity & duplicate checks, auto GamificationProfile & notification)
+  - [x] Lesson visit & completion tracking (`+10 XP` on first completion) + "continue learning from last lesson" endpoint
+  - [x] Weighted progress calculation service (35% lessons, 35% assignments, 15% quizzes, 15% attendance) & configurable completion eligibility check
+  - [x] Unit & HTTP guard tests (`tests/enrollments_progress.test.ts`)
   - *Target commit:* `feat(backend): add enrollment and automatic progress tracking engine`
 
-- [ ] **Step 7: Live Classes & Attendance Telemetry APIs**
+- [ ] **Step 7: Live Classes & Attendance Telemetry APIs** *(Next)*
   - [ ] Class scheduling CRUD (Zoom/Google Meet links, upcoming/past classes, recordings)
   - [ ] Manual attendance recording (`PRESENT`, `LATE`, `ABSENT`, `EXCUSED`) by trainers
   - [ ] Live session join/leave/duration telemetry & automatic qualification logic
