@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 5 / 10 | 🟡 Step 6 Complete (Step 7 Next) |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 6 / 10 | 🟡 Step 7 Complete (Step 8 Next) |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **6 / 18** | **33.3%** |
+| **Total** | **18 Steps** | **7 / 18** | **38.9%** |
 
 ---
 
@@ -67,14 +67,15 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Unit & HTTP guard tests (`tests/enrollments_progress.test.ts`)
   - *Target commit:* `feat(backend): add enrollment and automatic progress tracking engine`
 
-- [ ] **Step 7: Live Classes & Attendance Telemetry APIs** *(Next)*
-  - [ ] Class scheduling CRUD (Zoom/Google Meet links, upcoming/past classes, recordings)
-  - [ ] Manual attendance recording (`PRESENT`, `LATE`, `ABSENT`, `EXCUSED`) by trainers
-  - [ ] Live session join/leave/duration telemetry & automatic qualification logic
-  - [ ] Attendance percentage calculation & poor-attendance reporting endpoints
+- [x] **Step 7: Live Classes & Attendance Telemetry APIs** *(Done)*
+  - [x] Class scheduling CRUD (Zoom/Google Meet/Teams/Jitsi links, upcoming/past classes, recordings, student notifications)
+  - [x] Manual/bulk attendance recording (`PRESENT`, `LATE`, `ABSENT`, `EXCUSED`) by assigned trainers/admins + low-attendance warnings
+  - [x] Live session join/leave/duration telemetry & automatic qualification logic ($\ge 80\%$ Present, $50$–$79\%$ Late, $< 50\%$ Absent, `+25 XP`)
+  - [x] Attendance percentage calculation, student history, batch summaries & poor-attendance reporting endpoints
+  - [x] Unit & HTTP guard tests (`tests/attendance.test.ts`)
   - *Target commit:* `feat(backend): implement live class scheduling and attendance telemetry`
 
-- [ ] **Step 8: Assignments, Quizzes & Project Milestone APIs**
+- [ ] **Step 8: Assignments, Quizzes & Project Milestone APIs** *(Next)*
   - [ ] Assignment CRUD, student submissions (files/GitHub/live links), resubmission flow
   - [ ] Trainer grading & feedback endpoints (scoped to trainer's assigned batches)
   - [ ] Online Quizzes, Questions, Options & auto-graded Quiz Attempts
