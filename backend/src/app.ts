@@ -10,6 +10,13 @@ import { authRouter } from "./modules/auth/auth.routes";
 import { usersRouter } from "./modules/users/users.routes";
 import { applicationsRouter } from "./modules/users/applications.routes";
 import { publicRouter } from "./modules/public/public.routes";
+import { bootcampsRouter } from "./modules/bootcamps/bootcamps.routes";
+import { batchesRouter } from "./modules/bootcamps/batches.routes";
+import {
+  coursesRouter,
+  lessonsRouter,
+  modulesRouter,
+} from "./modules/curriculum/curriculum.routes";
 
 export function createApp() {
   const app = express();
@@ -62,6 +69,11 @@ export function createApp() {
   app.use("/api/users", usersRouter);
   app.use("/api/applications", applicationsRouter);
   app.use("/api/public", publicRouter);
+  app.use("/api/bootcamps", bootcampsRouter);
+  app.use("/api/batches", batchesRouter);
+  app.use("/api/courses", coursesRouter);
+  app.use("/api/modules", modulesRouter);
+  app.use("/api/lessons", lessonsRouter);
 
   // Error handling
   app.use(notFoundHandler);

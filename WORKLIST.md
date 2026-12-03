@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 3 / 10 | 🟡 Step 4 Complete (Step 5 Next) |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 4 / 10 | 🟡 Step 5 Complete (Step 6 Next) |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **4 / 18** | **22.2%** |
+| **Total** | **18 Steps** | **5 / 18** | **27.8%** |
 
 ---
 
@@ -53,13 +53,14 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Unit & HTTP guard tests (`tests/users.test.ts`)
   - *Target commit:* `feat(backend): add user, profile, and guest application endpoints`
 
-- [ ] **Step 5: Bootcamps, Batches & LMS Curriculum APIs** *(Next)*
-  - [ ] Bootcamp CRUD (published programs, objectives, completion rules, pricing)
-  - [ ] Batch management (multi-batch support, trainer-to-batch assignments)
-  - [ ] Course → Module → Lesson hierarchy + downloadable material attachment metadata
+- [x] **Step 5: Bootcamps, Batches & LMS Curriculum APIs** *(Done)*
+  - [x] Bootcamp CRUD (published programs, objectives, completion rules, pricing) + public catalog endpoints
+  - [x] Batch management (multi-batch support, date validation, trainer-to-batch assignments)
+  - [x] Course → Module → Lesson hierarchy + downloadable material attachment metadata + trainer/student scoping
+  - [x] Unit & HTTP guard tests (`tests/bootcamps.test.ts`)
   - *Target commit:* `feat(backend): implement bootcamps, batches, courses, and lessons APIs`
 
-- [ ] **Step 6: Student Enrollments & Learning Progress Engine**
+- [ ] **Step 6: Student Enrollments & Learning Progress Engine** *(Next)*
   - [ ] Student enrollment endpoints (batch capacity & duplicate checks)
   - [ ] Lesson completion tracking & "continue learning from last lesson" endpoint
   - [ ] Weighted progress calculation service (lessons, assignments, quizzes, attendance)
