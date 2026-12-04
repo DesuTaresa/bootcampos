@@ -409,7 +409,7 @@ export interface AnnouncementItem {
   id: string;
   batchId: string | null;
   title: string;
-  body: string;
+  content: string;
   isPinned: boolean;
   createdAt: string;
   author: { id: string; name: string; avatarUrl: string | null };
@@ -530,6 +530,11 @@ export interface ProjectMilestoneSubmission {
   reviewNotes: string | null;
   submittedAt: string;
   reviewedAt: string | null;
+  enrollment?: {
+    id: string;
+    batch: { id: string; name: string; code: string };
+    user: { id: string; name: string; email: string; avatarUrl: string | null };
+  };
 }
 
 export interface ProjectMilestoneItem {
@@ -676,4 +681,159 @@ export interface InvoiceSummary {
   totalInvoiced: number;
   totalCollected: number;
   totalOutstanding: number;
+}
+
+export interface BatchSummary {
+  id: string;
+  bootcampId: string;
+  name: string;
+  code: string;
+  startDate: string;
+  endDate: string;
+  maxStudents: number;
+  isActive: boolean;
+  bootcamp: {
+    id: string;
+    title: string;
+    slug: string;
+  };
+  trainerAssignments: {
+    id: string;
+    userId: string;
+    isLead: boolean;
+    user: { id: string; name: string; email: string; avatarUrl: string | null };
+  }[];
+  _count: {
+    enrollments: number;
+    classSchedules: number;
+  };
+}
+
+export interface TrainerPerformanceMetrics {
+  assignedCoursesCount: number;
+  assignedBatchesCount: number;
+  studentsTrainedCount: number;
+  scheduledClassesCount: number;
+  completedClassesCount: number;
+  scheduleAdherencePct: number;
+  attendanceRecordingConsistencyPct: number;
+  courseCompletionRatePct: number;
+  gradedSubmissionsCount: number;
+  pendingGradingCount: number;
+  avgGradingTurnaroundHours: number;
+  avgStudentScorePct: number;
+  learningMaterialCount: number;
+  ratingAverage: number;
+  ratingCount: number;
+}
+
+export interface TrainerPerformanceReport {
+  trainer: {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl: string | null;
+    specialization: string | null;
+  };
+  metrics: TrainerPerformanceMetrics;
+  period?: {
+    startDate: string | null;
+    endDate: string | null;
+  };
+}
+
+export interface BatchStudentProgressItem {
+  enrollmentId: string;
+  student: { id: string; name: string; email: string; avatarUrl: string | null };
+  status: EnrollmentStatus;
+  metrics: ProgressMetrics;
+  isEligibleForCompletion: boolean;
+}
+
+export interface ClassAttendanceRosterItem {
+  enrollmentId: string;
+  student: { id: string; name: string; email: string; avatarUrl: string | null };
+  status: AttendanceStatus;
+  joinTime: string | null;
+  leaveTime: string | null;
+  durationMinutes: number;
+  remarks: string | null;
+  markedAt: string | null;
+  isRecorded: boolean;
+}
+
+export interface ClassAttendanceRosterResponse {
+  classSchedule: {
+    id: string;
+    title: string;
+    scheduledStart: string;
+    scheduledEnd: string;
+    batchId: string;
+    batchCode: string;
+  };
+  roster: ClassAttendanceRosterItem[];
+}
+
+export interface BatchAttendanceSummaryResponse {
+  batch: {
+    id: string;
+    name: string;
+    code: string;
+    bootcampTitle: string;
+    minAttendancePct: number;
+  };
+  conductedClasses: number;
+  averageAttendanceRate: number;
+  students: {
+    enrollmentId: string;
+    student: { id: string; name: string; email: string; avatarUrl: string | null };
+    presentCount: number;
+    lateCount: number;
+    absentCount: number;
+    excusedCount: number;
+    attendanceRate: number;
+    isPoorAttendance: boolean;
+  }[];
+}
+
+export interface TrainerAssignmentSubmission {
+  id: string;
+  assignmentId: string;
+  enrollmentId: string;
+  githubRepo: string | null;
+  liveDemoUrl: string | null;
+  fileUrl: string | null;
+  studentNotes: string | null;
+  status: SubmissionStatus;
+  score: number | null;
+  feedback: string | null;
+  gradedAt: string | null;
+  submittedAt: string;
+  enrollment: {
+    id: string;
+    user: { id: string; name: string; email: string; avatarUrl: string | null };
+    batch: { id: string; name: string; code: string };
+  };
+  gradedBy: { id: string; name: string } | null;
+}
+
+export interface EwsAlertItem {
+  id: string;
+  enrollmentId: string;
+  student: { id: string; name: string; email: string; avatarUrl: string | null };
+  batch: {
+    id: string;
+    name: string;
+    code: string;
+    bootcampTitle: string;
+  };
+  riskScore: number;
+  riskLevel: "LOW" | "MODERATE" | "CRITICAL";
+  triggers: string[];
+  isResolved: boolean;
+  actionTaken: string | null;
+  resolvedBy: { id: string; name: string } | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }

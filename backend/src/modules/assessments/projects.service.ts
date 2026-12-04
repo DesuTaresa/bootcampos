@@ -1,8 +1,9 @@
-import { EnrollmentStatus, MilestoneStatus } from "@prisma/client";
+import { EnrollmentStatus, MilestoneStatus, RoleType } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { recordAuditLog } from "../../lib/audit";
 import { awardEnrollmentXpOnce } from "../../lib/xp";
 import { AuthenticatedUser } from "../../middleware/auth.middleware";
+import { hasAdminAccess } from "../users/users.service";
 import {
   assertBootcampReadAccess,
   assertBootcampWriteAccess,
@@ -21,6 +22,23 @@ export async function listProjectsByBootcamp(
 ) {
   await assertBootcampReadAccess(actor, bootcampId);
 
+  const isAdmin = hasAdminAccess(actor.roles);
+  const isTrainer = actor.roles.includes(RoleType.TRAINER);
+
+  const submissionWhere = isAdmin
+    ? {}
+    : isTrainer
+    ? {
+        enrollment: {
+          batch: {
+            trainerAssignments: { some: { userId: actor.id } },
+          },
+        },
+      }
+    : {
+        enrollment: { userId: actor.id },
+      };
+
   return prisma.project.findMany({
     where: { bootcampId },
     orderBy: { createdAt: "asc" },
@@ -29,10 +47,19 @@ export async function listProjectsByBootcamp(
         orderBy: { sortOrder: "asc" },
         include: {
           submissions: {
-            where: {
-              enrollment: { userId: actor.id },
-            },
+            where: submissionWhere,
             orderBy: { submittedAt: "desc" },
+            include: {
+              enrollment: {
+                select: {
+                  id: true,
+                  batch: { select: { id: true, name: true, code: true } },
+                  user: {
+                    select: { id: true, name: true, email: true, avatarUrl: true },
+                  },
+                },
+              },
+            },
           },
         },
       },
