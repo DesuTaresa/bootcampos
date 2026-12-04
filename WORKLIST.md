@@ -11,9 +11,9 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
 | **1. Backend (API, DB & Services)** | Steps 2 – 11 | 10 / 10 | 🟢 Completed |
-| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 1 / 6 | 🟡 Step 12 Complete (Step 13 Next) |
+| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 2 / 6 | 🟡 Step 13 Complete (Step 14 Next) |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **12 / 18** | **66.7%** |
+| **Total** | **18 Steps** | **13 / 18** | **72.2%** |
 
 ---
 
@@ -116,13 +116,14 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Responsive `DashboardShell`, `TopNav` (theme toggle & live notification bell), and role-aware `Sidebar`
   - *Target commit:* `feat(frontend): build design system, API client, and dashboard shell`
 
-- [ ] **Step 13: Public Portal, Auth & Certificate Verification UI** *(Next)*
-  - [ ] Public landing page & bootcamp catalog (descriptions, duration, trainers, application/contact forms)
-  - [ ] Login, Registration, Email Verification & Password Reset pages
-  - [ ] Public Certificate Verification page (`/verify` and `/verify/[code]`)
+- [x] **Step 13: Public Portal, Auth & Certificate Verification UI** *(Done)*
+  - [x] Public landing page, searchable bootcamp catalog, `/bootcamps/[slug]` syllabus detail & trainer showcase
+  - [x] Public admissions application / contact inquiry form (`POST /api/public/applications`)
+  - [x] Login, Registration, Email Verification, Forgot Password & Reset Password pages
+  - [x] Public Certificate Verification pages (`/verify` and `/verify/[code]`)
   - *Target commit:* `feat(frontend): implement public portal, auth pages, and cert verification`
 
-- [ ] **Step 14: Student Dashboard & LMS Learning Pages**
+- [ ] **Step 14: Student Dashboard & LMS Learning Pages** *(Next)*
   - [ ] Student overview dashboard (progress bars, "Continue Learning", upcoming classes, alerts)
   - [ ] Course & lesson viewer (video player, PDF/resource downloads, mark complete)
   - [ ] Live classes room launcher, recordings archive & personal attendance history
