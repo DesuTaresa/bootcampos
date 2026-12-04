@@ -32,6 +32,9 @@ import {
 } from "./modules/assessments/projects.routes";
 import { ewsRouter } from "./modules/analytics/ews.routes";
 import { trainersRouter } from "./modules/analytics/trainerPerformance.routes";
+import { notificationsRouter } from "./modules/communication/notifications.routes";
+import { announcementsRouter } from "./modules/communication/announcements.routes";
+import { reportsRouter } from "./modules/communication/reports.routes";
 
 export function createApp() {
   const app = express();
@@ -100,6 +103,9 @@ export function createApp() {
   app.use("/api/milestones", milestonesRouter);
   app.use("/api/ews", ewsRouter);
   app.use("/api/trainers", trainersRouter);
+  app.use("/api/notifications", notificationsRouter);
+  app.use("/api/announcements", announcementsRouter);
+  app.use("/api/reports", reportsRouter);
 
   // Error handling
   app.use(notFoundHandler);
