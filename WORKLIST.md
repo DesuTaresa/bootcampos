@@ -11,9 +11,9 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
 | **1. Backend (API, DB & Services)** | Steps 2 – 11 | 10 / 10 | 🟢 Completed |
-| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 2 / 6 | 🟡 Step 13 Complete (Step 14 Next) |
+| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 3 / 6 | 🟡 Step 14 Complete (Step 15 Next) |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **13 / 18** | **72.2%** |
+| **Total** | **18 Steps** | **14 / 18** | **77.8%** |
 
 ---
 
@@ -123,13 +123,13 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Public Certificate Verification pages (`/verify` and `/verify/[code]`)
   - *Target commit:* `feat(frontend): implement public portal, auth pages, and cert verification`
 
-- [ ] **Step 14: Student Dashboard & LMS Learning Pages** *(Next)*
-  - [ ] Student overview dashboard (progress bars, "Continue Learning", upcoming classes, alerts)
-  - [ ] Course & lesson viewer (video player, PDF/resource downloads, mark complete)
-  - [ ] Live classes room launcher, recordings archive & personal attendance history
+- [x] **Step 14: Student Dashboard & LMS Learning Pages** *(Done)*
+  - [x] Student overview dashboard (progress bars, "Continue Learning", graduation readiness, upcoming classes, EWS alerts & announcements)
+  - [x] Course & lesson viewer (`/student/courses`, `/student/courses/[courseId]` with video player, PDF/resource downloads, visit tracking & `+10 XP` completion)
+  - [x] Live classes room launcher, telemetry attendance heartbeats, recordings archive & personal attendance history (`/student/classes`)
   - *Target commit:* `feat(frontend): implement student dashboard, LMS viewer, and live classes`
 
-- [ ] **Step 15: Student Assessments, Projects, Gamification, Certificates & Tuition UI**
+- [ ] **Step 15: Student Assessments, Projects, Gamification, Certificates & Tuition UI** *(Next)*
   - [ ] Assignments & online quiz runner + grades/feedback transcript page
   - [ ] Real-world project milestone tracker & GitHub repo submission UI
   - [ ] Leaderboard, XP streaks & badges showcase

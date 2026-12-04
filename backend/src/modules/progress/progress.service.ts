@@ -449,6 +449,7 @@ export async function computeEnrollmentProgressData(enrollmentId: string) {
     metrics,
     completion,
     courseBreakdowns,
+    completedLessonIds: Array.from(completedLessonIds),
     lastAccessedLessonId: enrollment.lastAccessedLessonId,
   };
 }
