@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 9 / 10 | 🟡 Step 10 Complete (Step 11 Next) |
-| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 10 / 10 | 🟢 Completed |
+| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | 🟡 Next Up (Step 12) |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **10 / 18** | **55.6%** |
+| **Total** | **18 Steps** | **11 / 18** | **61.1%** |
 
 ---
 
@@ -98,17 +98,18 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Unit & HTTP guard tests (`tests/communication_reports.test.ts`)
   - *Target commit:* `feat(backend): add notifications, announcements, and exportable reports`
 
-- [ ] **Step 11: Gamification, Digital Certificates & Tuition Billing APIs** *(Next)*
-  - [ ] XP ledger, study streaks, badge unlocks, and cohort leaderboard endpoint
-  - [ ] Graduation eligibility verification & SHA-256 certificate issuance + public `GET /api/verify/:code`
-  - [ ] Tuition invoices, payment history, installment tracking & simulated payment/receipt generation
+- [x] **Step 11: Gamification, Digital Certificates & Tuition Billing APIs** *(Done — Backend Track Complete!)*
+  - [x] XP ledger, study streaks, badge unlocks (`FIRST_STEP`, `CODE_WARRIOR`, `MASTER_DEVELOPER`, `PERFECT_ATTENDANCE`), and cohort leaderboard endpoint (with optional anonymous mode)
+  - [x] Graduation eligibility verification (academic + tuition settled), SHA-256 HMAC certificate issuance, PDF certificate download & public `GET /api/verify/:code`
+  - [x] Tuition invoices, payment history, installment tracking, simulated payment checkout & JSON/PDF receipt generation
+  - [x] Unit & HTTP guard tests (`tests/extras.test.ts`)
   - *Target commit:* `feat(backend): add gamification, verifiable certificates, and tuition billing`
 
 ---
 
 ## Track 2 — Frontend Implementation (Role by Role)
 
-- [ ] **Step 12: Frontend Design System, API Client & App Shell**
+- [ ] **Step 12: Frontend Design System, API Client & App Shell** *(Next)*
   - [ ] Configure Tailwind design tokens, dark/light theme toggle, reusable UI components (buttons, cards, modals, tables, badges, empty/loading states)
   - [ ] Typed API client (`lib/api.ts`) + Auth session provider
   - [ ] Responsive dashboard shell (top navbar, role-aware sidebar, notification bell)

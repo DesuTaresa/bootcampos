@@ -14,6 +14,7 @@ import {
   getPublicBootcampBySlug,
   listPublicBootcamps,
 } from "../bootcamps/bootcamps.service";
+import { verifyPublicCertificateByCode } from "../extras/certificates.service";
 
 export const publicRouter = Router();
 
@@ -81,6 +82,22 @@ publicRouter.post(
         success: true,
         message: "Your application has been submitted successfully.",
         data: { application },
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+// Public digital certificate verification
+publicRouter.get(
+  "/verify/:code",
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const certificate = await verifyPublicCertificateByCode(req.params.code);
+      return res.status(200).json({
+        success: true,
+        data: { certificate },
       });
     } catch (err) {
       return next(err);

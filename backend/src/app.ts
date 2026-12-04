@@ -35,6 +35,10 @@ import { trainersRouter } from "./modules/analytics/trainerPerformance.routes";
 import { notificationsRouter } from "./modules/communication/notifications.routes";
 import { announcementsRouter } from "./modules/communication/announcements.routes";
 import { reportsRouter } from "./modules/communication/reports.routes";
+import { gamificationRouter } from "./modules/extras/gamification.routes";
+import { certificatesRouter } from "./modules/extras/certificates.routes";
+import { billingRouter } from "./modules/extras/billing.routes";
+import { verifyPublicCertificateByCode } from "./modules/extras/certificates.service";
 
 export function createApp() {
   const app = express();
@@ -106,6 +110,22 @@ export function createApp() {
   app.use("/api/notifications", notificationsRouter);
   app.use("/api/announcements", announcementsRouter);
   app.use("/api/reports", reportsRouter);
+  app.use("/api/gamification", gamificationRouter);
+  app.use("/api/certificates", certificatesRouter);
+  app.use("/api/billing", billingRouter);
+
+  // Public certificate verification endpoint (GET /api/verify/:code)
+  app.get("/api/verify/:code", async (req, res, next) => {
+    try {
+      const certificate = await verifyPublicCertificateByCode(req.params.code);
+      return res.status(200).json({
+        success: true,
+        data: { certificate },
+      });
+    } catch (err) {
+      return next(err);
+    }
+  });
 
   // Error handling
   app.use(notFoundHandler);
