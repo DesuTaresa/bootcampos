@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 8 / 10 | 🟡 Step 9 Complete (Step 10 Next) |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 9 / 10 | 🟡 Step 10 Complete (Step 11 Next) |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **9 / 18** | **50.0%** |
+| **Total** | **18 Steps** | **10 / 18** | **55.6%** |
 
 ---
 
@@ -90,14 +90,15 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Unit & HTTP guard tests (`tests/analytics.test.ts`)
   - *Target commit:* `feat(backend): add early warning system and trainer performance analytics`
 
-- [ ] **Step 10: Notifications, Announcements & Admin Reports APIs** *(Next)*
-  - [ ] Internal notification service (triggers for classes, grades, deadlines, EWS warnings)
-  - [ ] Announcements CRUD (platform-wide & batch-specific)
-  - [ ] Platform analytics dashboard endpoint with filters (date, program, batch, trainer, student)
-  - [ ] Exportable reports in CSV/Excel (`.xlsx`) and PDF formats
+- [x] **Step 10: Notifications, Announcements & Admin Reports APIs** *(Done)*
+  - [x] Internal notification service (`GET /api/notifications`, unread counts, mark read/read-all, admin dispatch)
+  - [x] Announcements CRUD (platform-wide for admins & batch-scoped for trainers, pinned priority, auto-notifies recipients)
+  - [x] Platform analytics overview endpoint with filters (date range, bootcamp, batch, trainer, student) & enrollment trends
+  - [x] Exportable reports in CSV, Excel (`.xlsx` via `exceljs`), and PDF (`pdfkit`) formats
+  - [x] Unit & HTTP guard tests (`tests/communication_reports.test.ts`)
   - *Target commit:* `feat(backend): add notifications, announcements, and exportable reports`
 
-- [ ] **Step 11: Gamification, Digital Certificates & Tuition Billing APIs**
+- [ ] **Step 11: Gamification, Digital Certificates & Tuition Billing APIs** *(Next)*
   - [ ] XP ledger, study streaks, badge unlocks, and cohort leaderboard endpoint
   - [ ] Graduation eligibility verification & SHA-256 certificate issuance + public `GET /api/verify/:code`
   - [ ] Tuition invoices, payment history, installment tracking & simulated payment/receipt generation
