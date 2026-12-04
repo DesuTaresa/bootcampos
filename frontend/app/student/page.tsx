@@ -643,7 +643,7 @@ export default function StudentDashboardPage() {
                               </span>
                             </div>
                             <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                              {ann.body}
+                              {ann.content}
                             </p>
                             <p className="mt-1.5 text-[11px] font-medium text-muted-foreground">
                               By {ann.author.name}

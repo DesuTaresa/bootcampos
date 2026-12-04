@@ -11,9 +11,9 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
 | **1. Backend (API, DB & Services)** | Steps 2 – 11 | 10 / 10 | 🟢 Completed |
-| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 4 / 6 | 🟡 Step 15 Complete (Step 16 Next) |
+| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 5 / 6 | 🟡 Step 16 Complete (Step 17 Next) |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **15 / 18** | **83.3%** |
+| **Total** | **18 Steps** | **16 / 18** | **88.9%** |
 
 ---
 
@@ -136,14 +136,14 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Certificate eligibility/claim/PDF download (`/student/certificates`) & tuition invoices/installment payments/PDF receipts (`/student/invoices`)
   - *Target commit:* `feat(frontend): complete student projects, quizzes, leaderboard, certs, and billing`
 
-- [ ] **Step 16: Trainer Dashboard & Teaching Studio** *(Next)*
-  - [ ] Trainer overview (assigned batches, today's classes, pending grading, teaching stats)
-  - [ ] Course module/lesson builder & material uploader
-  - [ ] Live class scheduler & interactive Attendance Studio
-  - [ ] Assignment grading, project review & cohort EWS counseling views
+- [x] **Step 16: Trainer Dashboard & Teaching Studio** *(Done)*
+  - [x] Trainer overview (`/trainer` teaching stats, assigned batches, upcoming classes, EWS & roster progress)
+  - [x] Course module/lesson builder & downloadable material linker (`/trainer/curriculum`)
+  - [x] Live class scheduler & interactive Attendance Studio (`/trainer/classes`, `/trainer/attendance`)
+  - [x] Assignment creation/grading, project PR milestone reviews, cohort EWS counseling & announcements (`/trainer/submissions`, `/trainer/ews`, `/trainer/announcements`)
   - *Target commit:* `feat(frontend): build trainer studio, attendance, and grading workflows`
 
-- [ ] **Step 17: Admin & Super Admin Operations Center**
+- [ ] **Step 17: Admin & Super Admin Operations Center** *(Next)*
   - [ ] Admin dashboard with Recharts visualizations (enrollment trends, attendance, performance)
   - [ ] User & role management, bootcamp/batch & trainer assignment console
   - [ ] Trainer performance comparison dashboard & EWS intervention center
