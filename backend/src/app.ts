@@ -21,6 +21,15 @@ import { enrollmentsRouter } from "./modules/enrollments/enrollments.routes";
 import { progressRouter } from "./modules/progress/progress.routes";
 import { classesRouter } from "./modules/attendance/classes.routes";
 import { attendanceRouter } from "./modules/attendance/attendance.routes";
+import {
+  assignmentsRouter,
+  submissionsRouter,
+} from "./modules/assessments/assignments.routes";
+import { quizzesRouter } from "./modules/assessments/quizzes.routes";
+import {
+  milestonesRouter,
+  projectsRouter,
+} from "./modules/assessments/projects.routes";
 
 export function createApp() {
   const app = express();
@@ -82,6 +91,11 @@ export function createApp() {
   app.use("/api/progress", progressRouter);
   app.use("/api/classes", classesRouter);
   app.use("/api/attendance", attendanceRouter);
+  app.use("/api/assignments", assignmentsRouter);
+  app.use("/api/submissions", submissionsRouter);
+  app.use("/api/quizzes", quizzesRouter);
+  app.use("/api/projects", projectsRouter);
+  app.use("/api/milestones", milestonesRouter);
 
   // Error handling
   app.use(notFoundHandler);
