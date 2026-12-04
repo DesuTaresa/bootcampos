@@ -11,7 +11,7 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
 | **1. Backend (API, DB & Services)** | Steps 2 – 11 | 9 / 10 | 🟡 Step 10 Complete (Step 11 Next) |
-| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
+| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 1 / 6 | 🟡 Step 12 Complete (Step 13 Next) |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
 | **Total** | **18 Steps** | **10 / 18** | **55.6%** |
 
@@ -108,13 +108,14 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 
 ## Track 2 — Frontend Implementation (Role by Role)
 
-- [ ] **Step 12: Frontend Design System, API Client & App Shell**
-  - [ ] Configure Tailwind design tokens, dark/light theme toggle, reusable UI components (buttons, cards, modals, tables, badges, empty/loading states)
-  - [ ] Typed API client (`lib/api.ts`) + Auth session provider
-  - [ ] Responsive dashboard shell (top navbar, role-aware sidebar, notification bell)
+- [x] **Step 12: Frontend Design System, API Client & App Shell** *(Done)*
+  - [x] Configure Tailwind design tokens, CSS theme variables, and dark/light `ThemeProvider`
+  - [x] Reusable UI components (`Button`, `Card`, `Badge`, `Input`, `Textarea`, `Select`, `Progress`, `Table`, `Modal`, loading/empty/error states)
+  - [x] Typed API client (`lib/api.ts`), shared API types (`types/api.ts`) & `AuthProvider` session context
+  - [x] Responsive `DashboardShell`, `TopNav` (theme toggle & live notification bell), and role-aware `Sidebar`
   - *Target commit:* `feat(frontend): build design system, API client, and dashboard shell`
 
-- [ ] **Step 13: Public Portal, Auth & Certificate Verification UI**
+- [ ] **Step 13: Public Portal, Auth & Certificate Verification UI** *(Next)*
   - [ ] Public landing page & bootcamp catalog (descriptions, duration, trainers, application/contact forms)
   - [ ] Login, Registration, Email Verification & Password Reset pages
   - [ ] Public Certificate Verification page (`/verify` and `/verify/[code]`)
