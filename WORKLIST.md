@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 7 / 10 | 🟡 Step 8 Complete (Step 9 Next) |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 8 / 10 | 🟡 Step 9 Complete (Step 10 Next) |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **8 / 18** | **44.4%** |
+| **Total** | **18 Steps** | **9 / 18** | **50.0%** |
 
 ---
 
@@ -83,13 +83,14 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Unit & HTTP guard tests (`tests/assessments.test.ts`)
   - *Target commit:* `feat(backend): add assignments, quizzes, grading, and project milestones`
 
-- [ ] **Step 9: Early Warning System (EWS) & Trainer Performance APIs** *(Next)*
-  - [ ] EWS risk scoring heuristic (low attendance, overdue tasks, low grades, inactivity)
-  - [ ] EWS alert listing, mentor intervention logging & resolution endpoints
-  - [ ] Trainer performance metrics (scheduled vs completed classes, grading turnaround, attendance consistency, ratings) & period comparisons
+- [x] **Step 9: Early Warning System (EWS) & Trainer Performance APIs** *(Done)*
+  - [x] EWS risk scoring heuristic (attendance deficit, overdue tasks, low grades, inactivity; `LOW`/`MODERATE`/`CRITICAL`)
+  - [x] EWS evaluation trigger, alert listing (trainer batch-scoped + student `/my-alerts`), mentor intervention logging & resolution endpoints
+  - [x] Trainer performance metrics (assigned courses/batches/students, schedule adherence, attendance consistency, completion rate, grading turnaround, student scores, material uploads, ratings) & period comparison deltas + student feedback submission
+  - [x] Unit & HTTP guard tests (`tests/analytics.test.ts`)
   - *Target commit:* `feat(backend): add early warning system and trainer performance analytics`
 
-- [ ] **Step 10: Notifications, Announcements & Admin Reports APIs**
+- [ ] **Step 10: Notifications, Announcements & Admin Reports APIs** *(Next)*
   - [ ] Internal notification service (triggers for classes, grades, deadlines, EWS warnings)
   - [ ] Announcements CRUD (platform-wide & batch-specific)
   - [ ] Platform analytics dashboard endpoint with filters (date, program, batch, trainer, student)
