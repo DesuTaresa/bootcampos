@@ -121,6 +121,11 @@ export function TopNav({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link href="/#programs" className="hidden md:inline-flex">
+            <Button variant="ghost" size="sm" className="text-xs">
+              Programs
+            </Button>
+          </Link>
           <Link href="/verify" className="hidden sm:inline-flex">
             <Button variant="ghost" size="sm" className="gap-1.5 text-xs">
               <Award className="h-3.5 w-3.5 text-primary" />
