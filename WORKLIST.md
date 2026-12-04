@@ -11,9 +11,9 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
 | **1. Backend (API, DB & Services)** | Steps 2 – 11 | 10 / 10 | 🟢 Completed |
-| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 3 / 6 | 🟡 Step 14 Complete (Step 15 Next) |
+| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 4 / 6 | 🟡 Step 15 Complete (Step 16 Next) |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **14 / 18** | **77.8%** |
+| **Total** | **18 Steps** | **15 / 18** | **83.3%** |
 
 ---
 
@@ -129,14 +129,14 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Live classes room launcher, telemetry attendance heartbeats, recordings archive & personal attendance history (`/student/classes`)
   - *Target commit:* `feat(frontend): implement student dashboard, LMS viewer, and live classes`
 
-- [ ] **Step 15: Student Assessments, Projects, Gamification, Certificates & Tuition UI** *(Next)*
-  - [ ] Assignments & online quiz runner + grades/feedback transcript page
-  - [ ] Real-world project milestone tracker & GitHub repo submission UI
-  - [ ] Leaderboard, XP streaks & badges showcase
-  - [ ] Certificate download & tuition invoices / payment history pages
+- [x] **Step 15: Student Assessments, Projects, Gamification, Certificates & Tuition UI** *(Done)*
+  - [x] Assignments submission modal, interactive online quiz runner & grades/feedback transcript (`/student/assessments`)
+  - [x] Real-world project milestone tracker & GitHub repo/PR/demo submission UI (`/student/projects`)
+  - [x] Cohort leaderboard (with anonymous toggle), XP ledger, study streaks & badges showcase (`/student/leaderboard`)
+  - [x] Certificate eligibility/claim/PDF download (`/student/certificates`) & tuition invoices/installment payments/PDF receipts (`/student/invoices`)
   - *Target commit:* `feat(frontend): complete student projects, quizzes, leaderboard, certs, and billing`
 
-- [ ] **Step 16: Trainer Dashboard & Teaching Studio**
+- [ ] **Step 16: Trainer Dashboard & Teaching Studio** *(Next)*
   - [ ] Trainer overview (assigned batches, today's classes, pending grading, teaching stats)
   - [ ] Course module/lesson builder & material uploader
   - [ ] Live class scheduler & interactive Attendance Studio
