@@ -10,10 +10,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | Phase / Track | Steps | Completed | Status |
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
-| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 6 / 10 | 🟡 Step 7 Complete (Step 8 Next) |
+| **1. Backend (API, DB & Services)** | Steps 2 – 11 | 7 / 10 | 🟡 Step 8 Complete (Step 9 Next) |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 0 / 6 | ⚪ Pending |
 | **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **7 / 18** | **38.9%** |
+| **Total** | **18 Steps** | **8 / 18** | **44.4%** |
 
 ---
 
@@ -75,14 +75,15 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Unit & HTTP guard tests (`tests/attendance.test.ts`)
   - *Target commit:* `feat(backend): implement live class scheduling and attendance telemetry`
 
-- [ ] **Step 8: Assignments, Quizzes & Project Milestone APIs** *(Next)*
-  - [ ] Assignment CRUD, student submissions (files/GitHub/live links), resubmission flow
-  - [ ] Trainer grading & feedback endpoints (scoped to trainer's assigned batches)
-  - [ ] Online Quizzes, Questions, Options & auto-graded Quiz Attempts
-  - [ ] Real-world Project & Milestone tracking with GitHub PR/repo reviews
+- [x] **Step 8: Assignments, Quizzes & Project Milestone APIs** *(Done)*
+  - [x] Assignment CRUD, student submissions (files/GitHub/live links), resubmission policy enforcement (`+50 XP`)
+  - [x] Trainer grading & feedback endpoints (scoped strictly to trainer's assigned batches, `+75 XP` bonus for $\ge 90\%$)
+  - [x] Online Quizzes, Questions, Options (answer keys stripped for students) & auto-graded Quiz Attempts (`+50 XP` on first pass)
+  - [x] Real-world Project & Milestone tracking with GitHub PR/repo reviews (`+100 XP` on approval)
+  - [x] Unit & HTTP guard tests (`tests/assessments.test.ts`)
   - *Target commit:* `feat(backend): add assignments, quizzes, grading, and project milestones`
 
-- [ ] **Step 9: Early Warning System (EWS) & Trainer Performance APIs**
+- [ ] **Step 9: Early Warning System (EWS) & Trainer Performance APIs** *(Next)*
   - [ ] EWS risk scoring heuristic (low attendance, overdue tasks, low grades, inactivity)
   - [ ] EWS alert listing, mentor intervention logging & resolution endpoints
   - [ ] Trainer performance metrics (scheduled vs completed classes, grading turnaround, attendance consistency, ratings) & period comparisons

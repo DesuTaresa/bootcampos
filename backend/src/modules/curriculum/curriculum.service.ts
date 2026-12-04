@@ -13,7 +13,7 @@ import {
   UpdateModuleInput,
 } from "./curriculum.schema";
 
-async function assertBootcampReadAccess(
+export async function assertBootcampReadAccess(
   actor: AuthenticatedUser,
   bootcampId: string
 ): Promise<void> {
@@ -42,7 +42,7 @@ async function assertBootcampReadAccess(
   }
 }
 
-async function assertBootcampWriteAccess(
+export async function assertBootcampWriteAccess(
   actor: AuthenticatedUser,
   bootcampId: string
 ): Promise<void> {
