@@ -415,3 +415,265 @@ export interface AnnouncementItem {
   author: { id: string; name: string; avatarUrl: string | null };
   batch: { id: string; name: string; code: string } | null;
 }
+
+export type SubmissionStatus =
+  | "PENDING"
+  | "GRADED"
+  | "RESUBMISSION_REQUESTED";
+
+export interface AssignmentItem {
+  id: string;
+  courseId: string;
+  title: string;
+  instructions: string;
+  attachmentUrl: string | null;
+  maxScore: number;
+  dueDate: string;
+  allowResubmission: boolean;
+  createdAt: string;
+  _count?: { submissions: number };
+}
+
+export interface StudentSubmission {
+  id: string;
+  assignmentId: string;
+  enrollmentId: string;
+  githubRepo: string | null;
+  liveDemoUrl: string | null;
+  fileUrl: string | null;
+  studentNotes: string | null;
+  status: SubmissionStatus;
+  score: number | null;
+  feedback: string | null;
+  gradedAt: string | null;
+  submittedAt: string;
+  assignment: {
+    id: string;
+    title: string;
+    maxScore: number;
+    dueDate: string;
+    courseId: string;
+  };
+  gradedBy: { id: string; name: string } | null;
+}
+
+export interface QuizSummary {
+  id: string;
+  courseId: string;
+  title: string;
+  description: string | null;
+  timeLimitMins: number;
+  passScore: number;
+  isPublished: boolean;
+  _count?: { questions: number; attempts: number };
+}
+
+export interface QuizQuestionDetail {
+  id: string;
+  prompt: string;
+  points: number;
+  sortOrder: number;
+  explanation?: string | null;
+  options: {
+    id: string;
+    text: string;
+    isCorrect?: boolean;
+  }[];
+}
+
+export interface QuizDetail {
+  id: string;
+  courseId: string;
+  title: string;
+  description: string | null;
+  timeLimitMins: number;
+  passScore: number;
+  isPublished: boolean;
+  questions: QuizQuestionDetail[];
+}
+
+export interface QuizAttemptSummary {
+  id: string;
+  quizId: string;
+  enrollmentId: string;
+  score: number;
+  passed: boolean;
+  startedAt: string;
+  completedAt: string;
+}
+
+export interface QuizAttemptResult {
+  attempt: QuizAttemptSummary;
+  xpAwarded: number;
+  earnedPoints: number;
+  totalPoints: number;
+  breakdown: {
+    questionId: string;
+    selectedOptionId: string | null;
+    correctOptionId: string | null;
+    isCorrect: boolean;
+    pointsEarned: number;
+    explanation: string | null;
+  }[];
+}
+
+export type MilestoneStatus = "SUBMITTED" | "APPROVED" | "CHANGES_REQUESTED";
+
+export interface ProjectMilestoneSubmission {
+  id: string;
+  milestoneId: string;
+  enrollmentId: string;
+  repoUrl: string;
+  prUrl: string | null;
+  demoUrl: string | null;
+  status: MilestoneStatus;
+  reviewNotes: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+}
+
+export interface ProjectMilestoneItem {
+  id: string;
+  projectId: string;
+  title: string;
+  description: string;
+  sortOrder: number;
+  daysFromStart: number;
+  submissions: ProjectMilestoneSubmission[];
+}
+
+export interface ProjectItem {
+  id: string;
+  bootcampId: string;
+  title: string;
+  description: string;
+  rubric: string | null;
+  milestones: ProjectMilestoneItem[];
+}
+
+export interface BadgeCatalogItem {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  iconUrl: string | null;
+  xpBonus: number;
+  unlocked: boolean;
+  awardedAt: string | null;
+}
+
+export interface XpTransactionItem {
+  id: string;
+  amount: number;
+  reason: string;
+  createdAt: string;
+}
+
+export interface StudentGamificationProfile {
+  enrollmentId: string;
+  currentXP: number;
+  currentStreakDays: number;
+  lastActiveDate: string | null;
+  earnedBadges: {
+    id: string;
+    code: string;
+    name: string;
+    description: string;
+    iconUrl: string | null;
+    xpBonus: number;
+    awardedAt: string;
+  }[];
+  badgesCatalog: BadgeCatalogItem[];
+  xpTransactions: XpTransactionItem[];
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  enrollmentId: string;
+  userId: string;
+  name: string;
+  avatarUrl: string | null;
+  isCurrentUser: boolean;
+  currentXP: number;
+  currentStreakDays: number;
+  badges: {
+    id: string;
+    code: string;
+    name: string;
+    description: string;
+    iconUrl: string | null;
+  }[];
+}
+
+export interface IssuedCertificateRecord {
+  id: string;
+  enrollmentId: string;
+  certificateCode: string;
+  verificationHash: string;
+  issuedAt: string;
+}
+
+export interface CertificateEligibilityReport {
+  enrollmentId: string;
+  isEligible: boolean;
+  outstandingBalance: number;
+  tuitionSettled: boolean;
+  requirements: {
+    mandatoryLessons: { satisfied: boolean; current: number; required: number };
+    attendance: { satisfied: boolean; currentPct: number; requiredPct: number };
+    assignments: { satisfied: boolean; currentPct: number; requiredPct: number };
+    capstone: { satisfied: boolean; approved: number; required: number };
+  };
+  existingCertificate: IssuedCertificateRecord | null;
+}
+
+export type InvoiceStatus =
+  | "UNPAID"
+  | "PARTIALLY_PAID"
+  | "PAID"
+  | "CANCELLED";
+
+export type PaymentMethod =
+  | "STRIPE"
+  | "BANK_TRANSFER"
+  | "CASH"
+  | "MOBILE_MONEY"
+  | "OTHER";
+
+export interface PaymentRecord {
+  id: string;
+  invoiceId: string;
+  amount: number | string;
+  paymentMethod: PaymentMethod;
+  transactionRef: string | null;
+  receiptNumber: string;
+  paidAt: string;
+}
+
+export interface TuitionInvoice {
+  id: string;
+  enrollmentId: string;
+  invoiceNumber: string;
+  amount: number | string;
+  paidAmount: number | string;
+  dueDate: string;
+  status: InvoiceStatus;
+  createdAt: string;
+  enrollment?: {
+    id: string;
+    user: { id: string; name: string; email: string };
+    batch: {
+      id: string;
+      name: string;
+      code: string;
+      bootcamp: { id: string; title: string };
+    };
+  };
+  payments: PaymentRecord[];
+}
+
+export interface InvoiceSummary {
+  totalInvoiced: number;
+  totalCollected: number;
+  totalOutstanding: number;
+}
