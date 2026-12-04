@@ -11,9 +11,9 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | :--- | :---: | :---: | :--- |
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
 | **1. Backend (API, DB & Services)** | Steps 2 – 11 | 10 / 10 | 🟢 Completed |
-| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 5 / 6 | 🟡 Step 16 Complete (Step 17 Next) |
-| **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | ⚪ Pending |
-| **Total** | **18 Steps** | **16 / 18** | **88.9%** |
+| **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 6 / 6 | 🟢 Completed |
+| **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | 🟡 Next Up (Step 18) |
+| **Total** | **18 Steps** | **17 / 18** | **94.4%** |
 
 ---
 
@@ -143,18 +143,18 @@ Each step is designed to map to **one focused Git commit & push** so progress is
   - [x] Assignment creation/grading, project PR milestone reviews, cohort EWS counseling & announcements (`/trainer/submissions`, `/trainer/ews`, `/trainer/announcements`)
   - *Target commit:* `feat(frontend): build trainer studio, attendance, and grading workflows`
 
-- [ ] **Step 17: Admin & Super Admin Operations Center** *(Next)*
-  - [ ] Admin dashboard with Recharts visualizations (enrollment trends, attendance, performance)
-  - [ ] User & role management, bootcamp/batch & trainer assignment console
-  - [ ] Trainer performance comparison dashboard & EWS intervention center
-  - [ ] Financial management & filtered PDF/Excel report export UI
+- [x] **Step 17: Admin & Super Admin Operations Center** *(Done — Frontend Track Complete!)*
+  - [x] Admin executive overview with Recharts enrollment trends & cohort performance charts (`/admin`)
+  - [x] User, role, and admissions management (`/admin/users`) + bootcamp/batch/trainer assignment & enrollment console (`/admin/bootcamps`)
+  - [x] Attendance matrix (`/admin/attendance`), trainer comparison (`/admin/trainers`), EWS center (`/admin/ews`) & broadcasts (`/admin/announcements`)
+  - [x] Tuition finances & receipts (`/admin/finances`) + filtered CSV/Excel/PDF report export UI (`/admin/reports`)
   - *Target commit:* `feat(frontend): build admin and super-admin operations dashboards`
 
 ---
 
 ## Track 3 — Verification, Security Audit & Deployment
 
-- [ ] **Step 18: End-to-End Testing, Security Hardening & Deployment Docs**
+- [ ] **Step 18: End-to-End Testing, Security Hardening & Deployment Docs** *(Next)*
   - [ ] Automated API & RBAC/IDOR security test suite across all 5 roles
   - [ ] UI responsiveness, error handling & production build verification
   - [ ] Deployment & database migration documentation (`DEPLOYMENT.md`)

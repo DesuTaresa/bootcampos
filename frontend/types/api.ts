@@ -837,3 +837,73 @@ export interface EwsAlertItem {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface AdminBootcampItem {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  objectives: string | null;
+  requirements: string | null;
+  durationWeeks: number;
+  price: number | string;
+  thumbnail: string | null;
+  isPublished: boolean;
+  minAttendancePct: number;
+  minAssignmentAvgPct: number;
+  requireCapstone: boolean;
+  createdAt: string;
+  _count: {
+    courses: number;
+    batches: number;
+  };
+}
+
+export type ApplicationStatus =
+  | "PENDING"
+  | "REVIEWED"
+  | "ACCEPTED"
+  | "REJECTED";
+
+export interface GuestApplicationDetail {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  bootcampId: string | null;
+  motivation: string;
+  status: ApplicationStatus;
+  createdAt: string;
+  bootcamp: { id: string; title: string; slug: string } | null;
+}
+
+export interface ReportStudentRow {
+  enrollmentId: string;
+  studentName: string;
+  studentEmail: string;
+  bootcampTitle: string;
+  batchName: string;
+  batchCode: string;
+  status: string;
+  attendanceRatePct: number;
+  averageGradePct: number;
+  lessonsCompleted: number;
+  enrolledAt: string;
+}
+
+export interface PlatformAnalyticsReport {
+  generatedAt: string;
+  kpis: {
+    totalRegisteredStudents: number;
+    activeStudents: number;
+    totalTrainers: number;
+    activeBootcamps: number;
+    totalCourses: number;
+    totalBatches: number;
+    averageAttendanceRatePct: number;
+    averageStudentPerformancePct: number;
+    courseCompletionRatePct: number;
+  };
+  enrollmentTrends: Array<{ month: string; count: number }>;
+  rows: ReportStudentRow[];
+}
