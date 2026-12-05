@@ -1,6 +1,6 @@
 # BootcampOS — Full-Stack Coding Bootcamp Management & LMS Platform
 
-A modular, step-by-step full-stack monorepo built with **Express + TypeScript + Prisma + PostgreSQL** (`backend/`) and **Next.js + React + TypeScript + Tailwind CSS** (`frontend/`).
+A full-stack coding bootcamp operations and learning platform built with **Express + TypeScript + Prisma + PostgreSQL** (`backend/`) and **Next.js 14 App Router + React + TypeScript + Tailwind CSS** (`frontend/`).
 
 ## Repository Structure
 
@@ -9,28 +9,37 @@ bootcampos/
 ├── backend/             # REST API & domain services (Express + TypeScript + Prisma)
 ├── frontend/            # Web application (Next.js App Router + Tailwind CSS)
 ├── docker-compose.yml   # Local PostgreSQL 16 service
+├── DEPLOYMENT.md        # Setup, migrations, verification & production deployment guide
+├── WORKLIST.md          # Complete 18-step build & progress tracker
 └── package.json         # Root convenience scripts
 ```
 
-## Build Roadmap (Step-by-Step)
+## Core Capabilities
 
-See [`WORKLIST.md`](./WORKLIST.md) for the live checklist tracking completed and pending steps across Backend, Frontend, and Verification.
+- **Public Portal & Credentials**: Published bootcamp catalog, syllabus & cohort previews, trainer showcase, guest admissions inquiry form, and SHA-256 certificate verification (`/verify` and `/verify/[code]`).
+- **Role-Based Workspaces**: Dedicated portals for `SUPER_ADMIN`, `ADMIN`, `TRAINER`, `STUDENT`, and `GUEST` backed by JWT HTTP-only session cookies and server-side RBAC/IDOR enforcement.
+- **Student LMS & Gamification**: Weighted progress tracking (`35%` lessons, `35%` assignments, `15%` quizzes, `15%` attendance), video/resource lesson viewer, live room telemetry attendance, quizzes, GitHub project milestones, leaderboard/badges, certificate download, and tuition billing receipts.
+- **Trainer Studio**: Module/lesson authoring, live class scheduling & recordings archive, interactive attendance roll-call studio, assignment rubric grading, project PR reviews, EWS counseling, and cohort announcements.
+- **Admin Operations Center**: Recharts executive analytics, user/role/admissions console, bootcamp/batch/trainer assignments, attendance matrix, trainer comparison scorecards, EWS interventions, tuition invoicing, and filtered CSV/Excel/PDF exports.
 
-1. **Step 1 — Project & GitHub Setup** *(Completed)*: Monorepo scaffold, TypeScript setup, Express health endpoint, Next.js base app, Docker PostgreSQL config, GitHub push.
-2. **Steps 2–11 — Backend Implementation**: Prisma + PostgreSQL schema, Auth/RBAC, Users, Bootcamps/LMS, Progress, Attendance Telemetry, Assessments/Projects, EWS/Trainer Metrics, Reports, Gamification/Certificates/Billing.
-3. **Steps 12–17 — Frontend Implementation**: Design system, Public/Auth pages, Student Portal, Trainer Studio, Admin Operations Center.
-4. **Step 18 — End-to-End Testing & Deployment**.
+## Quick Start
 
-## Quick Start (Step 1)
+See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for full instructions on PostgreSQL migrations, seeding, environment secrets, and production hosting.
 
 ```bash
-# Backend
+# 1. Start PostgreSQL
+docker compose up -d
+
+# 2. Backend setup & start
 cd backend
 cp .env.example .env
 npm install
+npm run prisma:generate
+npm run prisma:migrate
+npm run prisma:seed
 npm run dev   # http://localhost:4000/api/health
 
-# Frontend (in another terminal)
+# 3. Frontend setup & start (in another terminal)
 cd frontend
 cp .env.example .env.local
 npm install

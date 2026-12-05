@@ -1,5 +1,7 @@
 import { createApp } from "./app";
-import { env } from "./config/env";
+import { assertProductionConfig, env } from "./config/env";
+
+assertProductionConfig();
 
 const app = createApp();
 

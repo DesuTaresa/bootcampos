@@ -12,8 +12,8 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 | **0. Project & GitHub Setup** | Step 1 | 1 / 1 | 🟢 Completed |
 | **1. Backend (API, DB & Services)** | Steps 2 – 11 | 10 / 10 | 🟢 Completed |
 | **2. Frontend (Next.js UI & Dashboards)** | Steps 12 – 17 | 6 / 6 | 🟢 Completed |
-| **3. Testing, Security & Deployment** | Step 18 | 0 / 1 | 🟡 Next Up (Step 18) |
-| **Total** | **18 Steps** | **17 / 18** | **94.4%** |
+| **3. Testing, Security & Deployment** | Step 18 | 1 / 1 | 🟢 Completed |
+| **Total** | **18 Steps** | **18 / 18** | **100.0%** |
 
 ---
 
@@ -154,10 +154,10 @@ Each step is designed to map to **one focused Git commit & push** so progress is
 
 ## Track 3 — Verification, Security Audit & Deployment
 
-- [ ] **Step 18: End-to-End Testing, Security Hardening & Deployment Docs** *(Next)*
-  - [ ] Automated API & RBAC/IDOR security test suite across all 5 roles
-  - [ ] UI responsiveness, error handling & production build verification
-  - [ ] Deployment & database migration documentation (`DEPLOYMENT.md`)
+- [x] **Step 18: End-to-End Testing, Security Hardening & Deployment Docs** *(Done — All 18 Steps Complete!)*
+  - [x] Automated 5-role RBAC, privilege escalation, and IDOR/cohort-isolation security test suite (`tests/rbac_security_e2e.test.ts`)
+  - [x] Backend proxy/secret production hardening (`trust proxy`, `assertProductionConfig`) & frontend `error.tsx`, `not-found.tsx`, mobile overflow hardening
+  - [x] Deployment & database migration documentation (`DEPLOYMENT.md`) and updated `README.md`
   - *Target commit:* `chore: add end-to-end verification tests and deployment docs`
 
 ---
