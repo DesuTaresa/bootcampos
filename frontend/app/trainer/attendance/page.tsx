@@ -336,7 +336,7 @@ function TrainerAttendanceContent() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-xs text-muted-foreground">
-                  Threshold: {batchSummary.batch.minAttendancePct}%+
+                  Threshold: {batchSummary.minAttendancePct}%+
                 </CardContent>
               </Card>
 
@@ -347,13 +347,13 @@ function TrainerAttendanceContent() {
                   </CardDescription>
                   <CardTitle className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">
                     {
-                      batchSummary.students.filter((s) => s.isPoorAttendance)
+                      batchSummary.students.filter((s) => s.isAtRisk)
                         .length
                     }
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-xs text-muted-foreground">
-                  Students below {batchSummary.batch.minAttendancePct}% threshold
+                  Students below {batchSummary.minAttendancePct}% threshold
                 </CardContent>
               </Card>
             </div>
@@ -541,15 +541,15 @@ function TrainerAttendanceContent() {
                         <TableCell className="font-medium text-foreground">
                           {st.student.name}
                         </TableCell>
-                        <TableCell className="text-xs">{st.presentCount}</TableCell>
-                        <TableCell className="text-xs">{st.lateCount}</TableCell>
-                        <TableCell className="text-xs">{st.absentCount}</TableCell>
-                        <TableCell className="text-xs">{st.excusedCount}</TableCell>
+                        <TableCell className="text-xs">{st.present}</TableCell>
+                        <TableCell className="text-xs">{st.late}</TableCell>
+                        <TableCell className="text-xs">{st.absent}</TableCell>
+                        <TableCell className="text-xs">{st.excused}</TableCell>
                         <TableCell className="font-bold">
                           {st.attendanceRate}%
                         </TableCell>
                         <TableCell>
-                          {st.isPoorAttendance ? (
+                          {st.isAtRisk ? (
                             <Badge variant="destructive" className="gap-1">
                               <AlertTriangle className="h-3 w-3" />
                               <span>At Risk</span>

@@ -1,22 +1,27 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
   Calendar,
+  Camera,
+  CheckCircle2,
   Clock,
   ExternalLink,
   Film,
   LogOut,
   Play,
+  QrCode,
   Radio,
   Sparkles,
   UserCheck,
   Video,
+  VideoOff,
 } from "lucide-react";
 import { apiGet, apiPost, ApiClientError } from "@/lib/api";
+import { Input } from "@/components/ui/input";
 import { useStudentEnrollment } from "@/lib/useStudentEnrollment";
 import {
   formatDate,
@@ -87,6 +92,22 @@ export default function StudentClassesPage() {
   const [telemetryBusy, setTelemetryBusy] = useState(false);
   const [sessionMessage, setSessionMessage] = useState<string | null>(null);
 
+  // QR Code Scan Attendance State
+  const [qrInput, setQrInput] = useState("");
+  const [qrBusy, setQrBusy] = useState(false);
+  const [qrSuccess, setQrSuccess] = useState<{
+    status: AttendanceStatus;
+    classTitle: string;
+    minutesAfterStart: number;
+    xpAwarded: number;
+  } | null>(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraNotice, setCameraNotice] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const scanTimerRef = useRef<number | null>(null);
+  const autoQrRef = useRef(false);
+
   const loadClassesData = useCallback(async () => {
     if (!activeEnrollment) return;
     setLoading(true);
@@ -123,6 +144,134 @@ export default function StudentClassesPage() {
       void loadClassesData();
     }
   }, [activeEnrollment, loadClassesData]);
+
+  const stopCameraScanner = useCallback(() => {
+    if (scanTimerRef.current) {
+      window.clearTimeout(scanTimerRef.current);
+      scanTimerRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  useEffect(() => () => stopCameraScanner(), [stopCameraScanner]);
+
+  const submitQrCheckIn = useCallback(
+    async (rawCodeOrLink: string) => {
+      const clean = rawCodeOrLink.trim();
+      if (!clean) return;
+      setQrBusy(true);
+      setError(null);
+      try {
+        const res = await apiPost<{
+          status: AttendanceStatus;
+          minutesAfterStart: number;
+          xpAwarded: number;
+          classSchedule: { title: string };
+        }>("/api/classes/qr-checkin", { qrToken: clean });
+
+        setQrSuccess({
+          status: res.data.status,
+          classTitle: res.data.classSchedule.title,
+          minutesAfterStart: res.data.minutesAfterStart,
+          xpAwarded: res.data.xpAwarded,
+        });
+        setQrInput("");
+        setCameraNotice(null);
+        stopCameraScanner();
+        await loadClassesData();
+      } catch (err) {
+        setError(
+          err instanceof ApiClientError
+            ? err.message
+            : "QR attendance check-in failed."
+        );
+      } finally {
+        setQrBusy(false);
+      }
+    },
+    [loadClassesData, stopCameraScanner]
+  );
+
+  useEffect(() => {
+    if (!activeEnrollment || autoQrRef.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const paramToken = params.get("code") || params.get("qrToken");
+    if (paramToken) {
+      autoQrRef.current = true;
+      setQrInput(paramToken);
+      void submitQrCheckIn(paramToken);
+    }
+  }, [activeEnrollment, submitQrCheckIn]);
+
+  const openCameraScanner = async () => {
+    setCameraNotice(null);
+    setError(null);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraNotice(
+        "Camera access is unavailable on this browser. Paste your mentor's attendance link or code on the right."
+      );
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+      window.setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          void videoRef.current.play();
+        }
+      }, 60);
+
+      const BarcodeDetectorCtor = (
+        window as unknown as {
+          BarcodeDetector?: new (opts?: { formats?: string[] }) => {
+            detect: (
+              source: HTMLVideoElement
+            ) => Promise<Array<{ rawValue?: string }>>;
+          };
+        }
+      ).BarcodeDetector;
+
+      if (!BarcodeDetectorCtor) {
+        setCameraNotice(
+          "Camera active — if your browser does not support automatic QR decoding, scan with your phone camera or paste the link on the right."
+        );
+        return;
+      }
+
+      const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] });
+      const scanLoop = async () => {
+        if (!streamRef.current || !videoRef.current) return;
+        try {
+          if (videoRef.current.readyState >= 2) {
+            const codes = await detector.detect(videoRef.current);
+            const match = codes.find((c) => c.rawValue);
+            if (match?.rawValue) {
+              await submitQrCheckIn(match.rawValue);
+              return;
+            }
+          }
+        } catch {
+          // frame read retry
+        }
+        if (streamRef.current) {
+          scanTimerRef.current = window.setTimeout(() => void scanLoop(), 350);
+        }
+      };
+      scanTimerRef.current = window.setTimeout(() => void scanLoop(), 400);
+    } catch {
+      setCameraNotice(
+        "Camera permission blocked or unavailable. Paste the mentor's attendance link on the right."
+      );
+    }
+  };
 
   // Automatic 60-second heartbeat while student stays joined in-app
   useEffect(() => {
@@ -302,6 +451,177 @@ export default function StudentClassesPage() {
               <span>{sessionMessage}</span>
             </div>
           )}
+
+          {qrSuccess && (
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs font-semibold ${
+                qrSuccess.status === "PRESENT"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+              }`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>
+                  {qrSuccess.classTitle}: Marked <strong>{qrSuccess.status}</strong> (
+                  {qrSuccess.minutesAfterStart <= 0
+                    ? "On time"
+                    : `+${qrSuccess.minutesAfterStart} min after start`}
+                  )
+                  {qrSuccess.xpAwarded > 0 ? ` · +${qrSuccess.xpAwarded} XP` : ""}
+                </span>
+              </span>
+              <Badge variant={qrSuccess.status === "PRESENT" ? "success" : "warning"}>
+                {qrSuccess.status}
+              </Badge>
+            </div>
+          )}
+
+          {/* QR Code Attendance Scanner Card */}
+          <Card>
+            <CardContent className="grid gap-6 p-5 sm:p-6 lg:grid-cols-12">
+              {/* Camera Scanner Side */}
+              <div className="space-y-3 lg:col-span-7">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    CHECK IN
+                  </p>
+                  <h2 className="mt-0.5 text-lg font-bold text-foreground">
+                    Scan attendance QR
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    The mentor&apos;s code refreshes every 15 seconds — point your camera at it until it checks you in.
+                  </p>
+                </div>
+
+                <div
+                  className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-xl border bg-[#111315]"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)",
+                    backgroundSize: "14px 14px",
+                  }}
+                >
+                  {cameraActive ? (
+                    <>
+                      <video
+                        ref={videoRef}
+                        playsInline
+                        muted
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        <div className="relative h-36 w-36 sm:h-44 sm:w-44">
+                          <span className="absolute left-0 top-0 h-6 w-6 rounded-tl-lg border-l-4 border-t-4 border-lime-400" />
+                          <span className="absolute right-0 top-0 h-6 w-6 rounded-tr-lg border-r-4 border-t-4 border-lime-400" />
+                          <span className="absolute bottom-0 left-0 h-6 w-6 rounded-bl-lg border-b-4 border-l-4 border-lime-400" />
+                          <span className="absolute bottom-0 right-0 h-6 w-6 rounded-br-lg border-b-4 border-r-4 border-lime-400" />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <div className="relative flex h-16 w-16 items-center justify-center">
+                        <span className="absolute left-0 top-0 h-4 w-4 rounded-tl-md border-l-2 border-t-2 border-lime-400/80" />
+                        <span className="absolute right-0 top-0 h-4 w-4 rounded-tr-md border-r-2 border-t-2 border-lime-400/80" />
+                        <span className="absolute bottom-0 left-0 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-lime-400/80" />
+                        <span className="absolute bottom-0 right-0 h-4 w-4 rounded-br-md border-b-2 border-r-2 border-lime-400/80" />
+                        <Camera className="h-6 w-6 text-zinc-400" />
+                      </div>
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                        CAMERA OFF
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {cameraNotice && (
+                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                    {cameraNotice}
+                  </p>
+                )}
+
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={cameraActive ? "destructive" : "default"}
+                  onClick={() => (cameraActive ? stopCameraScanner() : void openCameraScanner())}
+                  className="gap-1.5"
+                >
+                  {cameraActive ? (
+                    <>
+                      <VideoOff className="h-4 w-4" />
+                      <span>Close Scanner</span>
+                    </>
+                  ) : (
+                    <>
+                      <QrCode className="h-4 w-4" />
+                      <span>Open Scanner</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              {/* Manual Link Entry + Timing Rules */}
+              <div className="flex flex-col justify-between space-y-4 lg:col-span-5">
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      OR PASTE A LINK
+                    </p>
+                    <h2 className="mt-0.5 text-lg font-bold text-foreground">
+                      Manual link entry
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Paste the attendance link or code your mentor shared to check in.
+                    </p>
+                  </div>
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void submitQrCheckIn(qrInput);
+                    }}
+                    className="space-y-2.5"
+                  >
+                    <Input
+                      value={qrInput}
+                      onChange={(e) => setQrInput(e.target.value)}
+                      placeholder="https://.../student/classes?code=..."
+                    />
+                    <Button
+                      type="submit"
+                      disabled={qrBusy || !qrInput.trim()}
+                      className="w-full"
+                    >
+                      {qrBusy ? "Checking in..." : "Check in with link"}
+                    </Button>
+                  </form>
+                </div>
+
+                <div className="space-y-2 rounded-xl border bg-muted/40 p-3.5 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                    <span className="text-muted-foreground">
+                      <strong className="text-foreground">Present:</strong> on time (within first 10 minutes).
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+                    <span className="text-muted-foreground">
+                      <strong className="text-foreground">Late:</strong> 10+ minutes late before closing.
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500" />
+                    <span className="text-muted-foreground">
+                      <strong className="text-foreground">Absent:</strong> did not attend / no scan.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Active Live Telemetry Session Banner */}
           {activeSession && (

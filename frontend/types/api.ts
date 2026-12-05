@@ -362,6 +362,11 @@ export interface LiveClassSchedule {
   meetingUrl: string | null;
   recordingUrl: string | null;
   isCompleted: boolean;
+  qrToken?: string | null;
+  qrGeneratedAt?: string | null;
+  qrExpiresAt?: string | null;
+  lateAfterMinutes?: number;
+  hasActiveQr?: boolean;
   batch?: { id: string; name: string; code: string };
   trainer?: { id: string; name: string; avatarUrl: string | null };
 }
@@ -775,24 +780,21 @@ export interface ClassAttendanceRosterResponse {
 }
 
 export interface BatchAttendanceSummaryResponse {
-  batch: {
-    id: string;
-    name: string;
-    code: string;
-    bootcampTitle: string;
-    minAttendancePct: number;
-  };
+  batchId: string;
+  batchName: string;
+  batchCode: string;
+  minAttendancePct: number;
   conductedClasses: number;
   averageAttendanceRate: number;
   students: {
     enrollmentId: string;
     student: { id: string; name: string; email: string; avatarUrl: string | null };
-    presentCount: number;
-    lateCount: number;
-    absentCount: number;
-    excusedCount: number;
+    present: number;
+    late: number;
+    absent: number;
+    excused: number;
     attendanceRate: number;
-    isPoorAttendance: boolean;
+    isAtRisk: boolean;
   }[];
 }
 

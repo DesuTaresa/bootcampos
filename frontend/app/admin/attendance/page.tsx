@@ -37,12 +37,12 @@ import {
 interface PoorAttendanceEntry {
   enrollmentId: string;
   student: { id: string; name: string; email: string };
-  batch: { id: string; name: string; code: string };
+  batchId: string;
+  batchName: string;
+  batchCode: string;
   attendanceRate: number;
+  thresholdPct: number;
   conductedClasses: number;
-  presentCount: number;
-  lateCount: number;
-  absentCount: number;
 }
 
 export default function AdminAttendanceMatrixPage() {
@@ -211,7 +211,7 @@ export default function AdminAttendanceMatrixPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-xs text-muted-foreground">
-                  Program threshold: {summary.batch.minAttendancePct}%+
+                  Program threshold: {summary.minAttendancePct}%+
                 </CardContent>
               </Card>
 
@@ -235,10 +235,10 @@ export default function AdminAttendanceMatrixPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">
-                  Student Attendance Matrix ({summary.batch.code})
+                  Student Attendance Matrix ({summary.batchCode})
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  {summary.batch.bootcampTitle} — cumulative session attendance per enrolled learner
+                  {summary.batchName} — cumulative session attendance per enrolled learner
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -272,10 +272,10 @@ export default function AdminAttendanceMatrixPage() {
                               </p>
                             </div>
                           </TableCell>
-                          <TableCell className="text-xs">{st.presentCount}</TableCell>
-                          <TableCell className="text-xs">{st.lateCount}</TableCell>
-                          <TableCell className="text-xs">{st.absentCount}</TableCell>
-                          <TableCell className="text-xs">{st.excusedCount}</TableCell>
+                          <TableCell className="text-xs">{st.present}</TableCell>
+                          <TableCell className="text-xs">{st.late}</TableCell>
+                          <TableCell className="text-xs">{st.absent}</TableCell>
+                          <TableCell className="text-xs">{st.excused}</TableCell>
                           <TableCell className="font-bold">
                             {st.attendanceRate}%
                           </TableCell>

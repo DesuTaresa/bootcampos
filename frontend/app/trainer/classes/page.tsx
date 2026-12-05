@@ -5,14 +5,20 @@ import Link from "next/link";
 import {
   Calendar,
   CalendarCheck,
+  Check,
+  Copy,
   Edit3,
   ExternalLink,
   Film,
   Plus,
+  QrCode,
+  RefreshCw,
   Sparkles,
   Trash2,
+  UserX,
   Video,
 } from "lucide-react";
+import { QrCodeSvg } from "@/components/attendance/QrCodeSvg";
 import {
   apiDelete,
   apiGet,
@@ -81,6 +87,20 @@ export default function TrainerClassesPage() {
   const [isCompleted, setIsCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+
+  // QR Attendance modal state
+  const [qrModalOpen, setQrModalOpen] = useState(false);
+  const [qrBusy, setQrBusy] = useState(false);
+  const [qrCountdown, setQrCountdown] = useState(15);
+  const [copiedQrLink, setCopiedQrLink] = useState(false);
+  const [qrSession, setQrSession] = useState<{
+    classSchedule: LiveClassSchedule;
+    qrToken: string;
+    checkInUrl: string;
+    refreshesInSec?: number;
+    qrExpiresAt: string;
+    lateAfterMinutes: number;
+  } | null>(null);
 
   const loadClasses = useCallback(async () => {
     if (!activeBatch) return;
@@ -196,6 +216,103 @@ export default function TrainerClassesPage() {
       setError(
         err instanceof ApiClientError ? err.message : "Unable to delete class."
       );
+    }
+  };
+
+  const handleOpenQrSession = async (cls: LiveClassSchedule) => {
+    setQrBusy(true);
+    setError(null);
+    setCopiedQrLink(false);
+    try {
+      const res = await apiPost<{
+        classSchedule: LiveClassSchedule;
+        qrToken: string;
+        checkInUrl: string;
+        refreshesInSec?: number;
+        qrExpiresAt: string;
+        lateAfterMinutes: number;
+      }>(`/api/classes/${cls.id}/qr`, {
+        ttlMinutes: 120,
+        lateAfterMinutes: cls.lateAfterMinutes ?? 10,
+      });
+      setQrSession(res.data);
+      setQrCountdown(res.data.refreshesInSec ?? 15);
+      setQrModalOpen(true);
+      await loadClasses();
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to generate session QR code."
+      );
+    } finally {
+      setQrBusy(false);
+    }
+  };
+
+  // Auto-refresh live 15-second rotating QR while projector modal stays open
+  useEffect(() => {
+    if (!qrModalOpen || !qrSession) return;
+    const classId = qrSession.classSchedule.id;
+
+    const tickId = window.setInterval(() => {
+      setQrCountdown((prev) => {
+        if (prev <= 1) {
+          void apiGet<{
+            classSchedule: LiveClassSchedule;
+            qrToken: string;
+            checkInUrl: string;
+            refreshesInSec: number;
+            qrExpiresAt: string;
+            lateAfterMinutes: number;
+          }>(`/api/classes/${classId}/qr`)
+            .then((res) => {
+              setQrSession(res.data);
+              setQrCountdown(res.data.refreshesInSec ?? 15);
+            })
+            .catch(() => {
+              // ignore transient background refresh failure
+            });
+          return 15;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(tickId);
+  }, [qrModalOpen, qrSession?.classSchedule.id]);
+
+  const handleCopyCheckInLink = async () => {
+    if (!qrSession) return;
+    try {
+      await navigator.clipboard.writeText(qrSession.checkInUrl);
+      setCopiedQrLink(true);
+      window.setTimeout(() => setCopiedQrLink(false), 2000);
+    } catch {
+      // clipboard blocked
+    }
+  };
+
+  const handleFinalizeAbsences = async (cls: LiveClassSchedule) => {
+    setQrBusy(true);
+    setError(null);
+    try {
+      const res = await apiPost<{ absentMarkedCount: number }>(
+        `/api/classes/${cls.id}/finalize-absences`
+      );
+      setNotice(
+        `Session "${cls.title}" finalized. ${res.data.absentMarkedCount} unscanned student(s) marked ABSENT.`
+      );
+      setQrModalOpen(false);
+      await loadClasses();
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Unable to finalize class absences."
+      );
+    } finally {
+      setQrBusy(false);
     }
   };
 
@@ -348,8 +465,19 @@ export default function TrainerClassesPage() {
                         </Button>
                       </a>
                     )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="default"
+                      disabled={qrBusy}
+                      onClick={() => void handleOpenQrSession(cls)}
+                      className="gap-1.5"
+                    >
+                      <QrCode className="h-3.5 w-3.5" />
+                      <span>Display Session QR</span>
+                    </Button>
                     <Link href={`/trainer/attendance?classId=${cls.id}`}>
-                      <Button size="sm" className="gap-1.5">
+                      <Button size="sm" variant="secondary" className="gap-1.5">
                         <CalendarCheck className="h-3.5 w-3.5" />
                         <span>Attendance Roster</span>
                       </Button>
@@ -520,6 +648,101 @@ export default function TrainerClassesPage() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Session QR Projector Modal */}
+      <Modal
+        open={qrModalOpen && Boolean(qrSession)}
+        onClose={() => setQrModalOpen(false)}
+        title={qrSession ? `Session QR: ${qrSession.classSchedule.title}` : "Session QR"}
+      >
+        {qrSession && (
+          <div className="space-y-4 text-center">
+            <div className="mx-auto flex w-fit flex-col items-center rounded-2xl border bg-white p-4 shadow-sm">
+              <QrCodeSvg value={qrSession.checkInUrl} size={220} />
+            </div>
+
+            <div className="rounded-xl border bg-muted/40 p-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-foreground">
+                  Code:{" "}
+                  <span className="font-mono text-primary">{qrSession.qrToken}</span>
+                </p>
+                <Badge variant="secondary" className="text-[10px]">
+                  Refreshes in {qrCountdown}s
+                </Badge>
+              </div>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Starts: {formatDateTime(qrSession.classSchedule.scheduledStart)} · Expires:{" "}
+                {formatDateTime(qrSession.qrExpiresAt)}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-[11px]">
+              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2 font-semibold text-emerald-700 dark:text-emerald-300">
+                On Time (&lt;{qrSession.lateAfterMinutes}m)
+                <br />
+                PRESENT
+              </div>
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 font-semibold text-amber-700 dark:text-amber-300">
+                Late (&ge;{qrSession.lateAfterMinutes}m)
+                <br />
+                LATE
+              </div>
+              <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-2 font-semibold text-destructive">
+                No Scan
+                <br />
+                ABSENT
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-between gap-2 pt-2">
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void handleCopyCheckInLink()}
+                  className="gap-1.5"
+                >
+                  {copiedQrLink ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                      <span>Link Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copy Check-In Link</span>
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={qrBusy}
+                  onClick={() => void handleOpenQrSession(qrSession.classSchedule)}
+                  className="gap-1.5"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Reset QR Seed</span>
+                </Button>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                disabled={qrBusy}
+                onClick={() => void handleFinalizeAbsences(qrSession.classSchedule)}
+                className="gap-1.5"
+              >
+                <UserX className="h-3.5 w-3.5" />
+                <span>End Session & Mark Absent</span>
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </DashboardShell>
   );
