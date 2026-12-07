@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import QrScanner from "qr-scanner";
 import {
   Activity,
   AlertTriangle,
@@ -104,8 +105,7 @@ export default function StudentClassesPage() {
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraNotice, setCameraNotice] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const scanTimerRef = useRef<number | null>(null);
+  const qrScannerRef = useRef<QrScanner | null>(null);
   const autoQrRef = useRef(false);
 
   const loadClassesData = useCallback(async () => {
@@ -146,14 +146,9 @@ export default function StudentClassesPage() {
   }, [activeEnrollment, loadClassesData]);
 
   const stopCameraScanner = useCallback(() => {
-    if (scanTimerRef.current) {
-      window.clearTimeout(scanTimerRef.current);
-      scanTimerRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
+    qrScannerRef.current?.stop();
+    qrScannerRef.current?.destroy();
+    qrScannerRef.current = null;
     setCameraActive(false);
   }, []);
 
@@ -217,55 +212,45 @@ export default function StudentClassesPage() {
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
-      });
-      streamRef.current = stream;
-      setCameraActive(true);
-      window.setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          void videoRef.current.play();
-        }
-      }, 60);
-
-      const BarcodeDetectorCtor = (
-        window as unknown as {
-          BarcodeDetector?: new (opts?: { formats?: string[] }) => {
-            detect: (
-              source: HTMLVideoElement
-            ) => Promise<Array<{ rawValue?: string }>>;
-          };
-        }
-      ).BarcodeDetector;
-
-      if (!BarcodeDetectorCtor) {
+      if (!(await QrScanner.hasCamera())) {
         setCameraNotice(
-          "Camera active — if your browser does not support automatic QR decoding, scan with your phone camera or paste the link on the right."
+          "No camera was found on this device. Paste the mentor's attendance link or code on the right."
         );
         return;
       }
 
-      const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] });
-      const scanLoop = async () => {
-        if (!streamRef.current || !videoRef.current) return;
-        try {
-          if (videoRef.current.readyState >= 2) {
-            const codes = await detector.detect(videoRef.current);
-            const match = codes.find((c) => c.rawValue);
-            if (match?.rawValue) {
-              await submitQrCheckIn(match.rawValue);
-              return;
-            }
+      setCameraActive(true);
+      window.setTimeout(async () => {
+        if (!videoRef.current) {
+          setCameraNotice("The camera view is still loading. Please try again.");
+          return;
+        }
+
+        qrScannerRef.current?.destroy();
+        qrScannerRef.current = new QrScanner(
+          videoRef.current,
+          (result) => {
+            void submitQrCheckIn(result.data);
+          },
+          {
+            preferredCamera: "environment",
+            highlightScanRegion: false,
+            highlightCodeOutline: false,
+            maxScansPerSecond: 5,
+            returnDetailedScanResult: true,
+            onDecodeError: () => undefined,
           }
+        );
+
+        try {
+          await qrScannerRef.current.start();
         } catch {
-          // frame read retry
+          setCameraNotice(
+            "Camera permission blocked or unavailable. Paste the mentor's attendance link on the right."
+          );
+          setCameraActive(false);
         }
-        if (streamRef.current) {
-          scanTimerRef.current = window.setTimeout(() => void scanLoop(), 350);
-        }
-      };
-      scanTimerRef.current = window.setTimeout(() => void scanLoop(), 400);
+      }, 60);
     } catch {
       setCameraNotice(
         "Camera permission blocked or unavailable. Paste the mentor's attendance link on the right."
