@@ -30,6 +30,7 @@ export const createClassSchema = z.object({
     .optional()
     .default("GOOGLE_MEET"),
   meetingUrl: optionalUrl,
+  lateAfterMinutes: z.coerce.number().int().min(1).max(60).optional().default(10),
 });
 
 export const updateClassSchema = z.object({
@@ -43,6 +44,16 @@ export const updateClassSchema = z.object({
   meetingUrl: optionalUrl,
   recordingUrl: optionalUrl,
   isCompleted: z.boolean().optional(),
+  lateAfterMinutes: z.coerce.number().int().min(1).max(60).optional(),
+});
+
+export const generateQrSchema = z.object({
+  ttlMinutes: z.coerce.number().int().min(5).max(480).default(120),
+  lateAfterMinutes: z.coerce.number().int().min(1).max(60).optional(),
+});
+
+export const qrCheckInSchema = z.object({
+  qrToken: z.string().trim().min(6, "Valid QR token is required").max(120),
 });
 
 export const telemetryPulseSchema = z.object({
@@ -71,6 +82,8 @@ export const poorAttendanceQuerySchema = z.object({
 export type ListClassesQuery = z.infer<typeof listClassesQuerySchema>;
 export type CreateClassInput = z.infer<typeof createClassSchema>;
 export type UpdateClassInput = z.infer<typeof updateClassSchema>;
+export type GenerateQrInput = z.infer<typeof generateQrSchema>;
+export type QrCheckInInput = z.infer<typeof qrCheckInSchema>;
 export type TelemetryPulseInput = z.infer<typeof telemetryPulseSchema>;
 export type MarkAttendanceItem = z.infer<typeof markAttendanceItemSchema>;
 export type PoorAttendanceQuery = z.infer<typeof poorAttendanceQuerySchema>;

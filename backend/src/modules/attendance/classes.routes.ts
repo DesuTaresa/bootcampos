@@ -9,15 +9,21 @@ import {
 } from "../../middleware/validate.middleware";
 import {
   createClassSchema,
+  generateQrSchema,
   listClassesQuerySchema,
   ListClassesQuery,
+  qrCheckInSchema,
   telemetryPulseSchema,
   updateClassSchema,
 } from "./attendance.schema";
 import {
+  checkInWithQrCode,
   createClassSchedule,
   deleteClassSchedule,
+  finalizeClassAbsences,
+  generateClassQrSession,
   getClassById,
+  getLiveClassQrFrame,
   joinLiveClassSession,
   listClasses,
   recordLiveClassTelemetry,
@@ -45,6 +51,27 @@ classesRouter.get(
         success: true,
         data: { classes: result.items },
         meta: result.meta,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+classesRouter.post(
+  "/qr-checkin",
+  validateBody(qrCheckInSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await checkInWithQrCode(
+        req.user!,
+        req.body.qrToken,
+        req.ip
+      );
+      return res.status(200).json({
+        success: true,
+        message: `Checked in as ${result.status}.`,
+        data: result,
       });
     } catch (err) {
       return next(err);
@@ -157,6 +184,69 @@ classesRouter.post(
       return res.status(200).json({
         success: true,
         data: result,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+classesRouter.get(
+  "/:id/qr",
+  requireRole(RoleType.SUPER_ADMIN, RoleType.ADMIN, RoleType.TRAINER),
+  validateParams(idParamSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await getLiveClassQrFrame(req.user!, req.params.id);
+      return res.status(200).json({
+        success: true,
+        data,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+classesRouter.post(
+  "/:id/qr",
+  requireRole(RoleType.SUPER_ADMIN, RoleType.ADMIN, RoleType.TRAINER),
+  validateParams(idParamSchema),
+  validateBody(generateQrSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await generateClassQrSession(
+        req.user!,
+        req.params.id,
+        req.body,
+        req.ip
+      );
+      return res.status(200).json({
+        success: true,
+        message: "Session QR code ready.",
+        data,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+classesRouter.post(
+  "/:id/finalize-absences",
+  requireRole(RoleType.SUPER_ADMIN, RoleType.ADMIN, RoleType.TRAINER),
+  validateParams(idParamSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await finalizeClassAbsences(
+        req.user!,
+        req.params.id,
+        req.ip
+      );
+      return res.status(200).json({
+        success: true,
+        message: `Session closed. ${data.absentMarkedCount} unscanned student(s) marked ABSENT.`,
+        data,
       });
     } catch (err) {
       return next(err);

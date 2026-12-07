@@ -339,10 +339,14 @@ model ClassSchedule {
   scheduledStart  DateTime
   scheduledEnd    DateTime
   meetingProvider String?  @default("GOOGLE_MEET")
-  meetingUrl      String?
-  recordingUrl    String?
-  isCompleted     Boolean  @default(false)
-  createdAt       DateTime @default(now())
+  meetingUrl       String?
+  recordingUrl     String?
+  isCompleted      Boolean   @default(false)
+  qrToken          String?   @unique
+  qrGeneratedAt    DateTime?
+  qrExpiresAt      DateTime?
+  lateAfterMinutes Int       @default(10)
+  createdAt        DateTime  @default(now())
   updatedAt       DateTime @updatedAt
 
   batch       Batch        @relation(fields: [batchId], references: [id], onDelete: Cascade)

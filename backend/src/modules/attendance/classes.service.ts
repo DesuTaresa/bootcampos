@@ -1,4 +1,6 @@
+import crypto from "crypto";
 import { AttendanceStatus, EnrollmentStatus, Prisma, RoleType } from "@prisma/client";
+import { env } from "../../config/env";
 import { prisma } from "../../lib/prisma";
 import { recordAuditLog } from "../../lib/audit";
 import { AuthenticatedUser } from "../../middleware/auth.middleware";
@@ -10,6 +12,7 @@ import {
 } from "../../lib/errors";
 import {
   CreateClassInput,
+  GenerateQrInput,
   ListClassesQuery,
   TelemetryPulseInput,
   UpdateClassInput,
@@ -19,6 +22,44 @@ export function assertValidScheduleWindow(start: Date, end: Date): void {
   if (end <= start) {
     throw new ValidationError("Class scheduledEnd must be after scheduledStart.");
   }
+}
+
+export function qualifyAttendanceFromArrival(
+  scannedAt: Date,
+  scheduledStart: Date,
+  lateAfterMinutes = 10
+): AttendanceStatus {
+  const minutesLate = (scannedAt.getTime() - scheduledStart.getTime()) / 60000;
+  if (minutesLate >= lateAfterMinutes) {
+    return AttendanceStatus.LATE;
+  }
+  return AttendanceStatus.PRESENT;
+}
+
+const QR_WINDOW_MS = 15000;
+
+export function computeRollingQrCode(
+  classId: string,
+  qrSeed: string,
+  timestampMs = Date.now()
+): { code: string; step: number; refreshesInSec: number } {
+  const step = Math.floor(timestampMs / QR_WINDOW_MS);
+  const shortId = classId.replace(/-/g, "").slice(0, 8).toUpperCase();
+  const sig = crypto
+    .createHmac("sha256", qrSeed)
+    .update(`${classId}:${step}`)
+    .digest("hex")
+    .slice(0, 8)
+    .toUpperCase();
+  const refreshesInSec = Math.max(
+    1,
+    15 - (Math.floor(timestampMs / 1000) % 15)
+  );
+  return {
+    code: `BCO-${shortId}-${step}-${sig}`,
+    step,
+    refreshesInSec,
+  };
 }
 
 export function qualifyAttendanceFromDuration(
@@ -156,8 +197,17 @@ export async function listClasses(
     }),
   ]);
 
+  const showQrSecrets = isAdmin || isTrainer;
+  const serialized = items.map((item) => ({
+    ...item,
+    qrToken: showQrSecrets ? item.qrToken : null,
+    hasActiveQr: Boolean(
+      item.qrToken && item.qrExpiresAt && item.qrExpiresAt > now && !item.isCompleted
+    ),
+  }));
+
   return {
-    items,
+    items: serialized,
     meta: {
       page,
       limit,
@@ -235,6 +285,7 @@ export async function createClassSchedule(
         scheduledEnd: input.scheduledEnd,
         meetingProvider: input.meetingProvider,
         meetingUrl: input.meetingUrl ?? null,
+        lateAfterMinutes: input.lateAfterMinutes ?? 10,
       },
       include: {
         batch: { select: { id: true, name: true, code: true } },
@@ -320,6 +371,33 @@ export async function updateClassSchedule(
           linkUrl: "/student/classes",
         })),
       });
+    }
+
+    if (input.isCompleted) {
+      const enrollments = await tx.enrollment.findMany({
+        where: { batchId: existing.batchId, status: EnrollmentStatus.ACTIVE },
+        select: { id: true },
+      });
+      const existingAtt = await tx.attendance.findMany({
+        where: { classScheduleId: classId },
+        select: { enrollmentId: true },
+      });
+      const attendedSet = new Set(existingAtt.map((a) => a.enrollmentId));
+      const missingIds = enrollments
+        .map((e) => e.id)
+        .filter((id) => !attendedSet.has(id));
+      if (missingIds.length > 0) {
+        await tx.attendance.createMany({
+          data: missingIds.map((enrollmentId) => ({
+            classScheduleId: classId,
+            enrollmentId,
+            status: AttendanceStatus.ABSENT,
+            remarks: "Did not attend / no QR scan before session ended",
+            markedById: actor.id,
+          })),
+          skipDuplicates: true,
+        });
+      }
     }
 
     return schedule;
@@ -515,4 +593,373 @@ export async function recordLiveClassTelemetry(
 
     return { attendance, xpAwarded };
   });
+}
+
+export async function generateClassQrSession(
+  actor: AuthenticatedUser,
+  classId: string,
+  input: GenerateQrInput,
+  ipAddress?: string
+) {
+  const existing = await prisma.classSchedule.findUnique({
+    where: { id: classId },
+    include: {
+      batch: { select: { id: true, name: true, code: true } },
+    },
+  });
+  if (!existing) {
+    throw new NotFoundError("Class schedule not found");
+  }
+
+  await assertBatchTrainerOrAdminAccess(actor, existing.batchId);
+
+  const now = new Date();
+  const qrToken = `SES-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+  const qrExpiresAt = new Date(now.getTime() + input.ttlMinutes * 60000);
+  const lateAfterMinutes = input.lateAfterMinutes ?? existing.lateAfterMinutes ?? 10;
+
+  const updated = await prisma.classSchedule.update({
+    where: { id: classId },
+    data: {
+      qrToken,
+      qrGeneratedAt: now,
+      qrExpiresAt,
+      lateAfterMinutes,
+    },
+    include: {
+      batch: { select: { id: true, name: true, code: true } },
+    },
+  });
+
+  await recordAuditLog({
+    userId: actor.id,
+    action: "CLASS_QR_GENERATED",
+    entity: "ClassSchedule",
+    entityId: classId,
+    metadata: { ttlMinutes: input.ttlMinutes, lateAfterMinutes },
+    ipAddress,
+  });
+
+  const checkInBase = `${env.frontendUrl.replace(/\/$/, "")}/student/classes`;
+  const rolling = computeRollingQrCode(classId, qrToken, now.getTime());
+  const checkInUrl = `${checkInBase}?code=${encodeURIComponent(rolling.code)}`;
+
+  return {
+    classSchedule: updated,
+    qrToken: rolling.code,
+    staticToken: qrToken,
+    checkInUrl,
+    refreshesInSec: rolling.refreshesInSec,
+    qrGeneratedAt: now,
+    qrExpiresAt,
+    lateAfterMinutes,
+  };
+}
+
+export async function getLiveClassQrFrame(
+  actor: AuthenticatedUser,
+  classId: string
+) {
+  const schedule = await prisma.classSchedule.findUnique({
+    where: { id: classId },
+    include: {
+      batch: { select: { id: true, name: true, code: true } },
+    },
+  });
+  if (!schedule) {
+    throw new NotFoundError("Class schedule not found");
+  }
+
+  await assertBatchTrainerOrAdminAccess(actor, schedule.batchId);
+
+  const now = new Date();
+  let seed = schedule.qrToken;
+  let expiresAt = schedule.qrExpiresAt;
+  if (!seed || !expiresAt || expiresAt <= now) {
+    seed = `SES-${crypto.randomBytes(8).toString("hex").toUpperCase()}`;
+    expiresAt = new Date(now.getTime() + 120 * 60000);
+    await prisma.classSchedule.update({
+      where: { id: classId },
+      data: {
+        qrToken: seed,
+        qrGeneratedAt: now,
+        qrExpiresAt: expiresAt,
+      },
+    });
+  }
+
+  const rolling = computeRollingQrCode(classId, seed, now.getTime());
+  const checkInUrl = `${env.frontendUrl.replace(/\/$/, "")}/student/classes?code=${encodeURIComponent(rolling.code)}`;
+
+  return {
+    classSchedule: schedule,
+    qrToken: rolling.code,
+    checkInUrl,
+    refreshesInSec: rolling.refreshesInSec,
+    qrExpiresAt: expiresAt,
+    lateAfterMinutes: schedule.lateAfterMinutes ?? 10,
+  };
+}
+
+export async function checkInWithQrCode(
+  actor: AuthenticatedUser,
+  rawToken: string,
+  ipAddress?: string
+) {
+  const trimmed = rawToken.trim();
+  let token = trimmed;
+  try {
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+      const parsed = new URL(trimmed);
+      token =
+        parsed.searchParams.get("code") ||
+        parsed.searchParams.get("qrToken") ||
+        trimmed;
+    }
+  } catch {
+    token = trimmed;
+  }
+
+  const now = new Date();
+  let schedule: {
+    id: string;
+    batchId: string;
+    title: string;
+    scheduledStart: Date;
+    scheduledEnd: Date;
+    isCompleted: boolean;
+    qrToken: string | null;
+    qrExpiresAt: Date | null;
+    lateAfterMinutes: number;
+    batch: { id: string; name: string; code: string };
+  } | null = null;
+
+  const rollingMatch = /^BCO-([A-F0-9]{8})-(\d+)-([A-F0-9]{8})$/i.exec(token);
+  if (rollingMatch) {
+    const [, shortId, stepStr, providedSig] = rollingMatch;
+    const scannedStep = Number(stepStr);
+    const currentStep = Math.floor(now.getTime() / QR_WINDOW_MS);
+
+    if (Math.abs(currentStep - scannedStep) > 2) {
+      throw new ValidationError(
+        "This 15-second QR code expired. Keep your camera pointed at the mentor's screen for the fresh code."
+      );
+    }
+
+    const candidates = await prisma.classSchedule.findMany({
+      where: {
+        isCompleted: false,
+        qrToken: { not: null },
+        qrExpiresAt: { gt: now },
+      },
+      include: {
+        batch: { select: { id: true, name: true, code: true } },
+      },
+    });
+
+    schedule =
+      candidates.find((cand) => {
+        if (cand.id.replace(/-/g, "").slice(0, 8).toUpperCase() !== shortId.toUpperCase()) {
+          return false;
+        }
+        if (!cand.qrToken) return false;
+        const expected = crypto
+          .createHmac("sha256", cand.qrToken)
+          .update(`${cand.id}:${scannedStep}`)
+          .digest("hex")
+          .slice(0, 8)
+          .toUpperCase();
+        return expected === providedSig.toUpperCase();
+      }) ?? null;
+  } else {
+    schedule = await prisma.classSchedule.findUnique({
+      where: { qrToken: token },
+      include: {
+        batch: { select: { id: true, name: true, code: true } },
+      },
+    });
+  }
+
+  if (!schedule) {
+    throw new NotFoundError("Invalid or unrecognized session QR code.");
+  }
+
+  if (schedule.isCompleted) {
+    throw new ValidationError("This class session has already ended.");
+  }
+  if (!schedule.qrExpiresAt || schedule.qrExpiresAt < now) {
+    throw new ValidationError(
+      "This session QR code has expired. Please ask your trainer to refresh the QR code."
+    );
+  }
+
+  const enrollment = await prisma.enrollment.findUnique({
+    where: {
+      userId_batchId: { userId: actor.id, batchId: schedule.batchId },
+    },
+  });
+  if (!enrollment || enrollment.status !== EnrollmentStatus.ACTIVE) {
+    throw new ForbiddenError(
+      "You must be actively enrolled in this batch to check in via QR code."
+    );
+  }
+
+  const lateThreshold = schedule.lateAfterMinutes ?? 10;
+  const computedStatus = qualifyAttendanceFromArrival(
+    now,
+    schedule.scheduledStart,
+    lateThreshold
+  );
+  const minutesAfterStart = Math.round(
+    (now.getTime() - schedule.scheduledStart.getTime()) / 60000
+  );
+
+  const result = await prisma.$transaction(async (tx) => {
+    const existing = await tx.attendance.findUnique({
+      where: {
+        classScheduleId_enrollmentId: {
+          classScheduleId: schedule.id,
+          enrollmentId: enrollment.id,
+        },
+      },
+    });
+
+    const finalStatus =
+      existing?.status === AttendanceStatus.EXCUSED ||
+      existing?.status === AttendanceStatus.PRESENT
+        ? existing.status
+        : computedStatus;
+
+    const remark =
+      finalStatus === AttendanceStatus.PRESENT
+        ? `QR check-in on time (${minutesAfterStart} min vs start)`
+        : `QR check-in late (+${minutesAfterStart} min after start, limit ${lateThreshold}m)`;
+
+    const attendance = await tx.attendance.upsert({
+      where: {
+        classScheduleId_enrollmentId: {
+          classScheduleId: schedule.id,
+          enrollmentId: enrollment.id,
+        },
+      },
+      update: {
+        joinTime: existing?.joinTime ?? now,
+        status: finalStatus,
+        remarks: remark,
+        markedById: actor.id,
+        markedAt: now,
+      },
+      create: {
+        classScheduleId: schedule.id,
+        enrollmentId: enrollment.id,
+        joinTime: now,
+        durationMinutes: 0,
+        status: finalStatus,
+        remarks: remark,
+        markedById: actor.id,
+        markedAt: now,
+      },
+    });
+
+    let xpAwarded = 0;
+    if (finalStatus === AttendanceStatus.PRESENT) {
+      xpAwarded = await awardClassAttendanceXpIfFirst(
+        tx,
+        enrollment.id,
+        schedule.id,
+        schedule.title
+      );
+    }
+
+    return { attendance, finalStatus, xpAwarded };
+  });
+
+  await recordAuditLog({
+    userId: actor.id,
+    action: "CLASS_QR_CHECKIN",
+    entity: "Attendance",
+    entityId: result.attendance.id,
+    metadata: {
+      classScheduleId: schedule.id,
+      status: result.finalStatus,
+      minutesAfterStart,
+    },
+    ipAddress,
+  });
+
+  return {
+    attendance: result.attendance,
+    status: result.finalStatus,
+    minutesAfterStart,
+    lateAfterMinutes: lateThreshold,
+    xpAwarded: result.xpAwarded,
+    classSchedule: {
+      id: schedule.id,
+      title: schedule.title,
+      batch: schedule.batch,
+      scheduledStart: schedule.scheduledStart,
+      scheduledEnd: schedule.scheduledEnd,
+    },
+  };
+}
+
+export async function finalizeClassAbsences(
+  actor: AuthenticatedUser,
+  classId: string,
+  ipAddress?: string
+) {
+  const schedule = await prisma.classSchedule.findUnique({
+    where: { id: classId },
+  });
+  if (!schedule) {
+    throw new NotFoundError("Class schedule not found");
+  }
+
+  await assertBatchTrainerOrAdminAccess(actor, schedule.batchId);
+
+  const absentCount = await prisma.$transaction(async (tx) => {
+    const enrollments = await tx.enrollment.findMany({
+      where: { batchId: schedule.batchId, status: EnrollmentStatus.ACTIVE },
+      select: { id: true },
+    });
+    const existing = await tx.attendance.findMany({
+      where: { classScheduleId: classId },
+      select: { enrollmentId: true },
+    });
+    const seen = new Set(existing.map((e) => e.enrollmentId));
+    const missing = enrollments
+      .map((e) => e.id)
+      .filter((id) => !seen.has(id));
+
+    if (missing.length > 0) {
+      await tx.attendance.createMany({
+        data: missing.map((enrollmentId) => ({
+          classScheduleId: classId,
+          enrollmentId,
+          status: AttendanceStatus.ABSENT,
+          remarks: "Absent — no session QR scan recorded",
+          markedById: actor.id,
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    await tx.classSchedule.update({
+      where: { id: classId },
+      data: { isCompleted: true },
+    });
+
+    return missing.length;
+  });
+
+  await recordAuditLog({
+    userId: actor.id,
+    action: "CLASS_ABSENCES_FINALIZED",
+    entity: "ClassSchedule",
+    entityId: classId,
+    metadata: { absentMarkedCount: absentCount },
+    ipAddress,
+  });
+
+  return { classId, absentMarkedCount: absentCount };
 }
